@@ -1,0 +1,158 @@
+2026.12.15.33 (alpha 1)
+- Out of skill points on a load: the checklist now says how to get them back first (load your base at the armory again, which clears your skills, then load the variation), then names what wasn't kept (hover for the whole list).
+
+2026.12.15.32 (alpha 1)
+- Title bar like every Fury window: the settings gear, and the other Fury addons you have as small icons (with Fury's Command Center installed).
+
+2026.12.15.31 (alpha 1)
+- Start here button in the window's title bar, like every Fury addon. It opens the guide.
+
+2026.12.15.30 (alpha 1)
+- Start here: notes sit in boxes of their own (base, variation, each armory plan with yours marked in yellow, warnings, champion points). Needs LibFury 2026.12.15.01.
+
+2026.12.15.29 (alpha 1)
+- Champion points advice now says "after that setup": a character with points already spent pays one Redistribute before saving a base with none spent.
+
+2026.12.15.28 (alpha 1)
+- Bases hold no champion points: save every base at the armory with none spent, and each variation gets its own stars for free when you load it. No champion point respec fees. Start here, the checklist and Bases now say so.
+- Bases: each armory build used as a base shows whether it still has champion points spent in it.
+
+2026.12.15.27 (alpha 1)
+- Start here is now a six-step guide. Step 1 turns Fury's Armory on with your own click; then base and variations, the simple path for your number of armory slots (with how to get an armory if you have none), From armory and Back up armory, your first variations, and switching. Also /farmory start, and /farmory while it is off.
+- Champion points are now saved star by star with each variation (Update a variation once to add them).
+- Loading spends your unspent champion points on what the variation needs, for free: the points it had, and any bar star you don't own yet plus the stars on the path to it. Points are never taken off (that costs gold). A tree without enough unspent points is left as it is, with a note.
+- Few champion points? Save your base at the armory with no points spent. Loading that base gives every point back unspent, for free, and Fury's Armory spends them for each variation. Bases, the checklist and Start here explain it.
+
+2026.12.15.26 (alpha 1)
+- From armory: armory slots that were never saved (nothing on the bars, no gear, no champion stars) make one variation called "Blank" instead of one each.
+
+2026.12.15.25 (alpha 1)
+- Start here asks to turn Fury's Armory on when it is off ("Turn on" or "Cancel"), then opens the window. /farmory while it is off asks the same. No reload needed.
+- Two unused leftovers removed from the load code.
+
+2026.12.15.24 (alpha 1)
+- Fixed: Update said a Werewolf variation "already matches" when the only difference was your werewolf bar, so the bar could never be saved. A werewolf bar the variation doesn't have yet now shows as "Werewolf bar added", and bar changes are compared both ways.
+
+2026.12.15.23 (alpha 1)
+- Loading a Werewolf variation that has no werewolf bar saved yet (saved before 2026.12.15.20) says so on the checklist's Skills and bars step: set your werewolf bar, then press Update.
+
+2026.12.15.22 (alpha 1)
+- Fixed: the werewolf bar came out empty after a load with a skill respec. A respec takes every skill off every bar; a variation with no werewolf bar of its own now gets back the one you had before the load. Update a Werewolf variation to save its own werewolf bar.
+- Empty werewolf slots in a variation are left as they are, never emptied, and the Werewolf Transformation slot alone doesn't count as a saved werewolf bar.
+
+2026.12.15.21 (alpha 1)
+- Fixed: loading a variation right after an armory build was turned down ("Skill respec is currently on cooldown") with no wait shown, and its bars were left as they were. Loading an armory build counts as a respec, so the next load now waits out the cooldown with a countdown on the checklist. A load turned down for the cooldown tries again by itself, up to three times.
+- If the skill respec still doesn't go through, your bars get every skill you have bought anyway.
+- Attributes turned down for the cooldown also try again, up to three times.
+- The "last respec N seconds ago" note only shows when it is recent (it only knows respecs Fury's Armory saw).
+
+2026.12.15.20 (alpha 1)
+- Werewolf bar: saved with a variation when it has skills on it, loaded while you have the Werewolf skill line, and listed in the side panel and copy window as "Werewolf bar". Variations without one leave your werewolf bar as it is.
+- From armory and Back up armory read the werewolf bar too, when the armory build has one.
+- The Skills and bars checklist step counts the werewolf bar.
+
+2026.12.15.19 (alpha 1)
+- One load checklist instead of separate pop-ups. Picking a variation opens it with every step in order: Armory, Curse, Mundus, Champion points, Skills and bars, Gear, Attributes. Steps already done tick themselves, the step to do or the one running is lit up with how to do it, and waits count down on their step.
+- With the right base the load starts at once; otherwise it starts by itself as soon as the base ticks. "Load the rest now" skips the base.
+- Mundus step: "Travel to nUber Guild Hall" button when your mundus is wrong and no armory build brings it.
+- Closes 3 seconds after everything ticks; anything that couldn't be done stays on its step.
+- Prebought skills: no respec when the variation only uses skills, morphs and passive ranks you already have bought. Extra skills you bought stay bought, so swaps between such variations are bars only and instant.
+- The order is now champion bar, skills, gear (while the game's respec wait runs), then attributes.
+
+2026.12.15.18 (alpha 1)
+- The "Done" pop-up closes by itself after 3 seconds.
+
+2026.12.15.17 (alpha 1)
+- Loading one build right after another waits out the game's respec cooldown first, with the "Please wait" pop-up, then starts by itself.
+
+2026.12.15.16 (alpha 1)
+- Fixed: gear you wear in another slot was called "not in your bag" (Healer's sword and shield on the back bar while Tank had them on the front bar). They go to the bag when the new piece takes their slot; a second pass a moment later puts them on.
+
+2026.12.15.15 (alpha 1)
+- A last pop-up when a load is done: what was loaded and anything that couldn't be. It closes by itself after a few seconds, or with a click.
+
+2026.12.15.14 (alpha 1)
+- A "Please wait" pop-up shows while a load waits on the game: the respec cooldown before attributes, a retry, and gear going on ("Changing gear"). It says why, counts down, and closes itself just before the wait is over.
+
+2026.12.15.13 (alpha 1)
+- Attributes wait out the game's respec cooldown (about 10 seconds after the skill respec) instead of being refused; a chat line says how long.
+
+2026.12.15.12 (alpha 1)
+- Fixed: a "Discard changes" pop-up in the Character window after a load whose attribute change didn't go through. The window is put back to normal first. A refused attribute change is tried once more 8 seconds later, with a chat line saying what the game answered.
+
+2026.12.15.11 (alpha 1)
+- Update's "add to your other variations": class skills only go to variations that have that class line on, and Class Mastery passives only to pure class variations. The pop-up lists each skill with how many variations get it.
+- Class skills a variation can't use (added by the old "Add to all") are taken out once when the window opens, with a chat line saying how many.
+
+2026.12.15.10 (alpha 1)
+- Loading an armory build now keeps a full copy of it a few seconds later, every passive included (the armory doesn't let addons read passives any other way). A variation made from that build with From armory becomes a full one by itself.
+- From armory never replaces a full variation with the armory's partial copy any more; it says how many it kept.
+
+2026.12.15.09 (alpha 1)
+- Class mastery passives: they can only be bought once your pure class lines are saved, so after the respec a second step buys whatever the variation still lacks (the normal way, no respec) and fills the bars again. Only what still can't be bought is named.
+
+2026.12.15.08 (alpha 1)
+- Fixed: a variation saved on other class skill lines (Pure Class while you are subclassed, or the other way round) could not buy its skills. The load now swaps your class skill lines back to the ones it was saved with, during the same free respec. A line you never trained is named.
+
+2026.12.15.07 (alpha 1)
+- Fixed: "A hotbar ability has not been purchased" when loading. A variation made from an armory build now clears your skills first, buys its bar skills with their morphs, then buys your own passives and other skills again as far as the points go. Any bar slot whose skill could not be bought is left empty and named, so the rest still saves.
+- Skill changes save by themselves now: no Confirm (R) in the Skills window. Only a respec that costs gold asks first, with the price.
+
+2026.12.15.06 (alpha 1)
+- Bases copy window: the champion stars to buy are sorted by tree, one line per tree in the game's order, stars A to Z.
+
+2026.12.15.05 (alpha 1)
+- Bases fills your armory slots before it sends you to the store: a Clean base gets its own slot when one is free, and loads from the armory like any other. The free Crown Store cure and mundus stones are only suggested when there aren't enough slots.
+- The checklist and base hints use an armory build for Clean too when one holds that base.
+
+2026.12.15.04 (alpha 1)
+- Bases opens in a copy window like Copy backup: one block per base (base, variations, armory slot, stars to buy), then a summary. Tabs between part and value, so it pastes into a spreadsheet.
+
+2026.12.15.03 (alpha 1)
+- Save over is now Update: it lists what changed (new skills, ranks, bars, attributes, champion bar, gear, base) before it saves. New skills and passive ranks from new skill points can be added to your other variations in one click; their bars and morphs stay as they are.
+- The variation you loaded last shows "(changed)" when you have changed something since.
+
+2026.12.15.02 (alpha 1)
+- Champion stars and bases: each armory build keeps its own champion points, so a base can hold the stars its variations slot. Bases lists the stars each base still needs. The checklist has a Champion stars line that never holds anything up: it says to buy them with unspent points (free), or, with too few points, that moving points costs 3,000 gold unless they sit in an armory build of their own. A load with a missing star says the same.
+
+2026.12.15.01 (alpha 1)
+- Variations are grouped by base. Your base now comes first in green (those load in one click), then Clean, then the rest A to Z. Each base heading says where to get it: no slot for Clean, the armory slot that holds it, or "see Bases".
+- Switch checklist: loading a variation saved on another base opens a small window that stays up (also at the armory station or the Crown Store). Base, curse, mundus, skills, bars, attributes, champion bar and gear each tick themselves when they match, and the next step to do is lit up with how to do it. Load the rest lights up once the base ticks; Load the rest now skips the base.
+- Fixed: a variation made from an armory build with a scribed skill on its bars never showed as "on".
+
+2026.12.14.11 (alpha 1)
+- Picking a variation checks your base: a warning on the right says which armory build has it (or, for Clean, the free cure and a mundus stone). Loading one on another base asks first.
+- Bases button (also /farmory bases): the bases your variations need, which your armory already has, which to add, Clean needing no slot, the fewest slots possible and armory slots no variation uses.
+
+2026.12.14.10 (alpha 1)
+- Copy backup: the first page holds all builds again; the arrows then show one build at a time.
+
+2026.12.14.09 (alpha 1)
+- Fixed: a UI error (Capture.lua:112) when loading or undoing with a skill the game gives no rank or morph for.
+- The "you have this on" mark is a game icon now (it showed as a little box).
+- Back up armory, From armory and Copy backup moved above the side panel, so no button text is cut.
+
+2026.12.14.08 (alpha 1)
+- Copy backup: lines are "Part: value" (a tab after the colon, so it pastes into two columns); the build name is the first line instead of on every line. Bottom row and help text cleaned up. The page label no longer runs over the buttons.
+
+2026.12.14.07 (alpha 1)
+- Copy backup: one build per page, with left and right arrows.
+
+2026.12.14.06 (alpha 1)
+- Copy backup held only about 3,000 characters, so the copy stopped in build 2. The box now holds 60,000, and Previous build / Next build show one build at a time.
+
+2026.12.14.05 (alpha 1)
+- Fixed: Ctrl+A in the Copy backup window gave a C stack overflow error.
+
+2026.12.14.04 (alpha 1)
+- From armory: one variation per armory build (both bars with morphs, attributes, champion bar, gear, base). Lists the bases your armory holds and the slots that could be freed. Loading a variation on another base names the armory build that has it.
+- Mundus is now kept by the stone's name, the same words the armory uses.
+
+2026.12.14.03 (alpha 1)
+- Copy backup: your armory backup in a window you can copy from, one line per detail with tabs between build, part and value (pastes into a spreadsheet). In the window, in settings (latest and first copy), /farmory copy and /farmory copyfirst.
+
+2026.12.14.02 (alpha 1)
+- Settings page (Settings > Addons > Fury's Armory) with Turn on Fury's Armory, Open window and Back up armory. Starts turned off.
+
+2026.12.14.01 (alpha 1)
+- First build: variations (save, load, undo), armory backup, window (/farmory).
