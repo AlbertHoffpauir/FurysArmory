@@ -155,7 +155,7 @@ end
 function A.ArmoryCpSpent(slot)
     local total = 0
     for d = 1, GetNumChampionDisciplines() do
-        total = total + (GetArmoryBuildChampionSpentPointsByDiscipline(slot, GetChampionDisciplineId(d)) or 0)
+        total = total + GetArmoryBuildChampionSpentPointsByDiscipline(slot, GetChampionDisciplineId(d))
     end
     return total
 end

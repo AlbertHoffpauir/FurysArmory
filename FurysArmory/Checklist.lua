@@ -11,12 +11,17 @@ local T = function() return A.Theme end
 local built, win, targetId
 local started, finished, lastNotes, closeAt
 local rows = {}
-local nowBtn, travelBtn
+local nowBtn, travelBtn, bankerBtn
+local gearCount, gearBar, gearFill
+local BAR_W = 110
 local POLL = A.name .. "Checklist"
 local CHECKED = "EsoUI/Art/Buttons/checkbox_checked.dds"
 local UNCHECKED = "EsoUI/Art/Buttons/checkbox_unchecked.dds"
 local ROW_TOP, ROW_H, WIDTH = 82, 58, 480
-local CAPTURE_EVERY = 2   -- seconds between looks at what you have on
+-- 2026.12.15.47: the full look (every skill, the bag, the bank) used to run every 2 seconds while
+-- the window was open. Now it runs when a load step says so, when one of the cheap signs below
+-- changes, and otherwise every 10 seconds as a safety net.
+local CAPTURE_EVERY = 10
 local GUILD_HALL_OWNER, GUILD_HALL_HOUSE = "@Furyous", 129   -- nUber Guild Hall
 
 local function Clean(text) return zo_strformat("<<1>>", text or "") end
@@ -30,38 +35,6 @@ local STEPS = {
     { key = "gear",       name = "Gear" },
     { key = "attributes", name = "Attributes" },
 }
-
-local function ItemKey(link)
-    return GetItemLinkItemId(link) .. ":" .. (GetItemLinkTraitInfo(link) or 0)
-end
-
--- Gear the variation wears that is neither worn nor in your bag.
-local function GearNotInBag(target)
-    local ids, keys = {}, {}
-    for slot = 0, GetBagSize(BAG_BACKPACK) - 1 do
-        local link = GetItemLink(BAG_BACKPACK, slot)
-        if link ~= "" then
-            ids[Id64ToString(GetItemUniqueId(BAG_BACKPACK, slot))] = true
-            local key = ItemKey(link)
-            keys[key] = (keys[key] or 0) + 1
-        end
-    end
-    -- worn in another slot counts as here (2026.12.15.16)
-    local worn = {}
-    for _, e in ipairs(A.GEAR) do worn[Id64ToString(GetItemUniqueId(BAG_WORN, e))] = true end
-    local missing = {}
-    for _, g in ipairs(target.gear or {}) do
-        if Id64ToString(GetItemUniqueId(BAG_WORN, g.e)) ~= g.u and not ids[g.u] and not worn[g.u] then
-            local key = ItemKey(g.link)
-            if (keys[key] or 0) > 0 then
-                keys[key] = keys[key] - 1
-            else
-                missing[#missing + 1] = Clean(GetItemLinkName(g.link))
-            end
-        end
-    end
-    return missing
-end
 
 -- What each step shows: state = "done", "skip" (not needed) or "todo", and how to do it.
 local function Evaluate(target, live)
@@ -137,12 +110,34 @@ local function Evaluate(target, live)
     end
 
     -- gear
+    -- gear (2026.12.15.35: with Gear storage on, the bank and storage chests count too)
+    st.banker = false
     if A.GearMatch(target, live) then
         st.gear = { state = "done", how = "Gear matches." }
     else
-        local missing = GearNotInBag(target)
-        if #missing > 0 then
-            st.gear = { state = "todo", how = "Not in your bag: " .. table.concat(missing, ", ") .. "." }
+        local storage = A.StorageOn()
+        local open, bank, near, missing, left = 0, 0, {}, {}, 0
+        for _, p in ipairs(A.GearPlan(target)) do
+            if p.src == "open" then open = open + 1
+            elseif p.src == "bank" or p.src == "chest" then bank = bank + 1
+            elseif p.src == "missing" then missing[#missing + 1] = Clean(GetItemLinkName(p.g.link))
+            elseif p.src == "worn" and p.near then near[#near + 1] = Clean(GetItemLinkName(p.g.link)) end
+            if p.src ~= "worn" then left = left + 1 end
+        end
+        local back = storage and A.Storage().putBack
+        if left == 0 then
+            st.gear = { state = "done", how = "On, with a near match (another enchant or quality): " .. table.concat(near, ", ") .. "." }
+        elseif open > 0 then
+            st.gear = { state = "todo", how = zo_strformat("<<1>> out of the bank and <<2>> on by <<3>><<4>>.",
+                open == 1 and "1 piece comes" or (open .. " pieces come"), open == 1 and "goes" or "go", open == 1 and "itself" or "themselves",
+                back and "; the last variation's gear goes back in" or "") }
+        elseif bank > 0 then
+            st.gear = { state = "todo", how = zo_strformat("<<1>> in your bank or a chest. Open it and <<2>> by <<3>><<4>>. Gear in your bag is put on now.",
+                bank == 1 and "1 piece is" or (bank .. " pieces are"), bank == 1 and "it comes out" or "they come out", bank == 1 and "itself" or "themselves",
+                back and ", and the gear you take off goes back in" or "") }
+            st.banker = not IsBankOpen() and A.BankerOwned() ~= nil
+        elseif #missing > 0 then
+            st.gear = { state = "todo", how = (storage and "Not found in your bag or bank: " or "Not in your bag: ") .. table.concat(missing, ", ") .. "." }
         else
             st.gear = { state = "todo", how = "Goes on by itself, while the game's respec wait runs." }
         end
@@ -192,6 +187,14 @@ local function Build()
     built = true
     win = FurysArmoryChecklist
     T().Window(win)
+    -- 2026.12.15.39 (Albert: "make the armory checklist always on top"): the checklist leaves the
+    -- order the Fury windows keep among themselves (the one clicked last in front) and sits above
+    -- all of them. 120 is still under the game's tooltips and menus (140 and up), and hover tips
+    -- and confirm pop-ups draw on a higher layer.
+    win:SetHandler("OnEffectivelyShown", nil, "FuryOnTop")
+    win:SetHandler("OnMouseDown", nil, "FuryOnTop")
+    win:SetDrawTier(DT_HIGH)
+    win:SetDrawLevel(120)
     T().CloseTip(win:GetNamedChild("Close"))
     for i, step in ipairs(STEPS) do MakeRow(i, step) end
     travelBtn = T().Button("FurysArmoryChecklistTravel", win, "Travel to nUber Guild Hall", function()
@@ -200,6 +203,26 @@ local function Build()
     travelBtn:SetWidth(220)
     travelBtn:SetAnchor(TOPRIGHT, win, TOPRIGHT, -16, rows.mundus.y - 4)
     travelBtn:SetHidden(true)
+    -- 2026.12.15.35 (Gear storage): your banker assistant when gear waits in the bank, and how far
+    -- a run of bank moves is ("3 of 5" with a bar) on the Gear row
+    bankerBtn = T().Button("FurysArmoryChecklistBanker", win, "Summon banker assistant", function() A.SummonBanker() end,
+        "Calls your banker assistant. Talk to it to open your bank, and a pop-up asks to take the gear out.")
+    bankerBtn:SetWidth(220)
+    bankerBtn:SetAnchor(TOPRIGHT, win, TOPRIGHT, -16, rows.gear.y - 4)
+    bankerBtn:SetHidden(true)
+    gearCount = WINDOW_MANAGER:CreateControl("FurysArmoryChecklistGearCount", win, CT_LABEL)
+    gearCount:SetFont(T().FONT_BODY)
+    gearCount:SetColor(T().WARN:UnpackRGBA())
+    gearCount:SetAnchor(TOPRIGHT, win, TOPRIGHT, -18, rows.gear.y - 2)
+    gearBar = WINDOW_MANAGER:CreateControl("FurysArmoryChecklistGearBar", win, CT_TEXTURE)
+    gearBar:SetDimensions(BAR_W, 6)
+    gearBar:SetColor(0.133, 0.118, 0.267, 1)
+    gearBar:SetAnchor(RIGHT, gearCount, LEFT, -8, 0)
+    gearFill = WINDOW_MANAGER:CreateControl("FurysArmoryChecklistGearFill", win, CT_TEXTURE)
+    gearFill:SetDimensions(0, 6)
+    gearFill:SetColor(T().WARN:UnpackRGBA())
+    gearFill:SetAnchor(LEFT, gearBar, LEFT, 0, 0)
+    gearFill:SetDrawLevel(1)
     nowBtn = T().Button("FurysArmoryChecklistNow", win, "Load the rest now", function()
         if targetId and not A.IsLoading() then
             A.Load(targetId)
@@ -228,7 +251,18 @@ function A.ChecklistShowing(id)
     return built and id ~= nil and targetId == id and not win:IsHidden()
 end
 
-local st, lastLook = nil, 0
+local st, lastLook, lastSigns, lastSignsAt = nil, 0, nil, 0
+
+-- Cheap to read, and they change with everything the window waits for you to do by hand: the
+-- curse, the mundus, an armory load (skill points), the bank opening, and gear going on.
+local function Signs()
+    local parts = { GetPlayerCurseType(), table.concat(A.LiveMundus(), ","), GetAvailableSkillPoints(), tostring(IsBankOpen()), tostring(A.IsLoading()) }
+    for _, e in ipairs(A.GEAR) do
+        local id = GetItemUniqueId(BAG_WORN, e)
+        parts[#parts + 1] = id and Id64ToString(id) or "-"
+    end
+    return table.concat(parts, "|")
+end
 
 -- Draws the rows from the last look plus the running load (countdown, notes).
 local function Draw()
@@ -267,6 +301,15 @@ local function Draw()
         r.how:SetColor((isLit and T().WARN or T().MUTED):UnpackRGBA())
     end
     travelBtn:SetHidden(not st.travel)
+    local progress = load and load.step == "gear" and load.progress
+    bankerBtn:SetHidden(not st.banker or load ~= nil)
+    gearCount:SetHidden(not progress)
+    gearBar:SetHidden(not progress)
+    gearFill:SetHidden(not progress)
+    if progress then
+        gearCount:SetText(progress)
+        gearFill:SetWidth(BAR_W * zo_clamp(load.progressAt, 0, 1))
+    end
     nowBtn:SetHidden(st.baseOk or started)
     local title = win:GetNamedChild("Title")
     if finished then
@@ -283,7 +326,11 @@ function A.RefreshChecklist(fast)
     local var = targetId and A.Char().vars[targetId]
     if not var then A.HideChecklist() return end
     local now = GetFrameTimeSeconds()
-    if fast or not st or now - lastLook >= CAPTURE_EVERY then
+    -- the signs are read once a second, the countdown and bar draw four times a second
+    local signs = lastSigns
+    if fast or not signs or now - lastSignsAt >= 1 then signs, lastSignsAt = Signs(), now end
+    if fast or not st or signs ~= lastSigns or now - lastLook >= CAPTURE_EVERY then
+        lastSigns = signs
         local live = A.Capture()
         st = Evaluate(var.snap, live)
         lastLook = now

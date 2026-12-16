@@ -99,7 +99,7 @@ end
 -- which: "latest" (default) or "first"
 function A.ShowCopy(which)
     local c = A.Char()
-    local backup = which == "first" and c.firstBackup or c.backup
+    local backup = which ~= "first" and c.backup or c.firstBackup   -- one copy so far = it is both
     if not backup then
         A.Msg("No armory backup yet. Press Back up armory first.")
         return

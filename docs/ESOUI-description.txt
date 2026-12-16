@@ -40,7 +40,34 @@ One click on [B]From armory[/B] turns every armory build you have into a variati
 [*]Update shows what changed and can add new skills to your other variations (class skills only where that class line is on, Class Mastery passives only to pure class builds).
 [*]Undo puts back what you had before the last load.
 [*]Back up armory: a written copy of every armory build; your first copy is always kept. Copy it as text you can paste into a spreadsheet.
-[*]Gear comes from your bag.
+[*]Gear comes from your bag, or from your bank with Gear storage (below).
+[/LIST]
+
+[B]Gear storage (optional, off until you turn it on)[/B]
+Keep your sets in the bank instead of your bag.
+[LIST]
+[*]Load a variation at your bank or a storage chest in your house: its gear comes out and goes on, and the gear of the variation you just left goes back in.
+[*]Load away from the bank: gear in your bag goes on, and the checklist says what is waiting. The next time you open your bank or the chest, a pop-up asks whether to finish it; nothing moves until you say so. A button calls your banker assistant if you own one.
+[*]Duplicate sets: keep as many copies of a set in the bank as you like, so several characters can use the same build. The copy that was saved is used if it is there, otherwise any copy with the same item, trait, quality, enchant and level. Two identical rings take two copies.
+[*]No exact copy? A near match (same item and trait, another enchant or quality) is used and named.
+[*]The side panel shows where each piece is: worn, bag, bank (with the number of copies), a chest you opened, or not found.
+[*]Side window at the bank: with Gear storage on, a small Fury's Armory window opens next to your bank or a storage chest. Pick a gear set, a group or a variation there and it goes on without leaving the bank. Store puts a set's pieces into the bank, from your bag and, after a warning, the ones you wear. It has its own tick if you don't want it.
+[*]Only the gear of the variation you left is ever put back. What doesn't fit stays where it is and is named.
+[/LIST]
+
+[B]Gear sets (the Gear sets tab)[/B]
+Swap one set without making a new variation, for example when another tank in your trial wears the same sets as you.
+[LIST]
+[*]A gear set is a name plus the pieces for one set location: Body, Jewelry, Monster, Back bar, Mythic or One off. It belongs to the character, not to a variation, so any set goes over whatever you have on.
+[*]Set locations: Body starts as chest, hands, waist, legs and feet; Jewelry as neck, both rings and the front bar weapons; Monster as head and shoulders. Move any slot to another location, the same on all your characters.
+[*]Making a set: pick one piece and the other slots fill in with pieces of the same set you own. It is only a suggestion; change any slot. Or fill it from what you wear.
+[*]Pieces are picked from what you wear and your bag, and from your bank and opened storage chests with Gear storage on.
+[*]Weapons: a set with weapons says which bars it goes on. Both bars (the usual case), only the back bar (a set you keep there) or only the front bar.
+[*]Wear puts the set's pieces on and leaves the rest alone. With Gear storage on, pieces come out of your open bank and the ones they replace go back in.
+[*]Set check: before anything moves, the outfit you would end up in is counted. A set that is short or over is named, and you choose to put it on anyway or cancel.
+[*]Mythic: picked on its own. A mythic takes a slot from a 5-piece set, so a piece of that set you own goes on your shoulders (your head when the mythic is the shoulders) to keep it whole.
+[*]Groups (the Groups tab): one gear set per set location under a name, for example your off tank outfit. Wear puts all of them on in one go, with one set check for the whole outfit. A group points at your sets, so changing a set changes every group that holds it.
+[*]DPS, Heal and Tank are tags to keep the list in order. Any set can have any of them.
 [/LIST]
 
 [B]Start[/B]

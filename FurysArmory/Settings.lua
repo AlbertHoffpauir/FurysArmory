@@ -58,6 +58,35 @@ function A.InitSettings()
         { type = "button", name = "Copy first backup", width = "half",
           func = function() A.ShowCopy("first") end, disabled = function() return not A.IsOn() end,
           tooltip = "The same for your very first backup, kept for good even after later backups." },
+        -- 2026.12.15.35: gear from the bank, off until you turn it on
+        { type = "header", name = "Gear storage", state = function() return A.Storage().on == true end },
+        { type = "description",
+          text = "When you load a variation at your bank or a storage chest in your house, its gear comes out and the last variation's gear goes back in. Away from the bank, gear in your bag goes on and the checklist tells you what is waiting; the next time you open your bank or the chest, a small pop-up asks whether to finish it." },
+        { type = "checkbox", name = "Use the bank and storage chests",
+          getFunc = function() return A.Storage().on == true end,
+          setFunc = function(v) A.SetStorage(v) end,
+          default = false, disabled = function() return not A.IsOn() end,
+          tooltip = "Loading a variation takes its gear out of your open bank or storage chest. Items only move while the bank or chest is open." },
+        { type = "checkbox", name = "Put back gear the new variation doesn't use",
+          getFunc = function() return A.Storage().putBack ~= false end,
+          setFunc = function(v) A.Storage().putBack = v end,
+          default = true, disabled = function() return not A.StorageOn() end,
+          tooltip = "After the new gear is on, the gear of the variation you just left goes into the open bank or chest. Nothing else in your bag is ever touched. What doesn't fit stays in your bag and is named." },
+        { type = "checkbox", name = "Keep gear other variations of this character use in my bag",
+          getFunc = function() return A.Storage().keepShared == true end,
+          setFunc = function(v) A.Storage().keepShared = v end,
+          default = false, disabled = function() return not A.StorageOn() or A.Storage().putBack == false end,
+          tooltip = "On: a piece another variation of this character also uses stays in your bag when you switch. Off: it goes back to the bank like the rest." },
+        { type = "checkbox", name = "Side window at the bank",
+          getFunc = function() return A.Storage().side ~= false end,
+          setFunc = function(v)
+              A.Storage().side = v
+              if v then A.ShowBankSide() else A.HideBankSide() end
+          end,
+          default = true, disabled = function() return not A.StorageOn() end,
+          tooltip = "A small Fury's Armory window opens next to your bank or a storage chest and closes with it. Pick a gear set, a group or a variation there and it goes on without leaving the bank. Store puts a set's pieces from your bag into the bank." },
+        { type = "description",
+          text = "Duplicate sets: keep as many copies in the bank as you like, so several characters can use the same build. Fury's Armory takes the copy it saved if it is there, otherwise any copy that matches (same item, trait, quality and enchant) and is still in the bank. Two identical rings take two copies." },
     }
     options = A.Theme.Boxes(options, true)
     A.Theme.MoreOptions(options)

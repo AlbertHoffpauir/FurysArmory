@@ -1,4 +1,4 @@
--- Fury's Armory (alpha 1, 2026.12.15.33)
+-- Fury's Armory (alpha 1, 2026.12.15.48)
 --   The game's armory keeps only what nothing else can change: your curse and your mundus (the
 --   "base"). Everything else is a "variation" kept by this addon: skills and morphs, both bars,
 --   attributes, gear and the champion bar. Loading a variation uses the game's own free respec.
@@ -9,7 +9,7 @@
 
 FurysArmory = {
     name    = "FurysArmory",
-    version = "2026.12.15.33",
+    version = "2026.12.15.48",
 }
 local A = FurysArmory
 local sv
@@ -22,9 +22,12 @@ function A.Char()
     sv.chars = sv.chars or {}
     local c = sv.chars[id]
     if not c then
-        c = { vars = {}, nextId = 1 }
+        c = { vars = {}, nextId = 1, form = 48 }
         sv.chars[id] = c
     end
+    A.Wake(c)   -- 2026.12.15.48: a character is kept as text while it is not in use
+    c.vars = c.vars or {}
+    c.nextId = c.nextId or 1
     c.who = GetUnitName("player")
     return c
 end
@@ -79,26 +82,31 @@ function A.Listen(on)
                 -- 2026.12.15.10 (Albert lost a build's passives when he saved over its armory slot):
                 -- the armory can't tell an addon which passives a build bought, but once you load it
                 -- they are on you. A few seconds later every passive is copied: the variation made
-                -- from this build becomes a full one, and a full copy of the build is kept by slot.
+                -- from this build becomes a full one.
                 zo_callLater(function() A.KeepArmoryFull(buildIndex, armoryName) end, 3000)
             end
         end)
+        -- the game saves on logout, quit and reload, right after this
+        EVENT_MANAGER:RegisterForEvent(name, EVENT_PLAYER_DEACTIVATED, A.PackAll)
     else
         EVENT_MANAGER:UnregisterForEvent(name, EVENT_ARMORY_BUILD_RESTORE_RESPONSE)
+        EVENT_MANAGER:UnregisterForEvent(name, EVENT_PLAYER_DEACTIVATED)
     end
+    A.StorageListen()   -- Gear storage watches the bank only while both are on
 end
 
--- A full copy of an armory build, taken right after you load it (see A.Listen).
+-- Right after you load an armory build (see A.Listen): the variation made from it gets every
+-- passive. (2026.12.15.48: no second copy by slot any more; nothing ever read it.)
 function A.KeepArmoryFull(buildIndex, armoryName)
     local c = A.Char()
     local snap = A.Capture()
-    c.armoryFull = c.armoryFull or {}
-    c.armoryFull[buildIndex] = { name = armoryName, at = os.time(), snap = snap }
     local low = zo_strlower(armoryName)
     for _, var in pairs(c.vars) do
-        if var.fromArmory and var.snap.partial and (zo_strlower(var.name) == low or zo_strlower(var.name) == low .. " (armory)") then
-            var.snap, var.at = snap, os.time()
-            A.Msg(zo_strformat("Saved every passive of <<1>> (from the armory build you just loaded).", var.name))
+        if var.fromArmory and (zo_strlower(var.name) == low or zo_strlower(var.name) == low .. " (armory)") then
+            if var.snap.partial then
+                var.snap, var.at = snap, os.time()
+                A.Msg(zo_strformat("Saved every passive of <<1>> (from the armory build you just loaded).", var.name))
+            end
         end
     end
     A.RefreshWindow()
@@ -108,6 +116,7 @@ local function OnLoaded(_, name)
     if name ~= A.name then return end
     EVENT_MANAGER:UnregisterForEvent(A.name, EVENT_ADD_ON_LOADED)
     sv = A.Theme.SavedVars("FurysArmory_SV")
+    A.TidySaved()
     A.Theme.Slash(Slash, "/furyarmory", "/farmory")
     A.InitSettings()
     A.Listen(A.IsOn())

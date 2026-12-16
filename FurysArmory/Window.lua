@@ -3,6 +3,8 @@
 --   now; variations saved on another base are dimmed. Click a row to see what it holds, double-click
 --   to load it. Right: what the picked variation holds, or your armory backup.
 --   Bottom: Load, Save new, Update, Rename, Delete, Undo, Back up armory.
+--   2026.12.15.36: two tabs under the title, Variations (all of the above) and Gear sets
+--   (SetsPage.lua).
 local A = FurysArmory
 
 A.SCENE = "FurysArmoryWindow"
@@ -13,6 +15,7 @@ local win, list, fragment, search, nameBox, sideLabel
 local heads, buttons = {}, {}
 local picked          -- the id of the picked variation
 local pendingText     -- text for the side panel, waiting for the window to open
+local sideIsPicked    -- the side panel shows the picked variation (not a backup or other text)
 local live            -- what you have on, read when the list is drawn
 local TidyClassSkills -- below, with Update
 
@@ -92,11 +95,13 @@ function A.ShowText(text)
         return
     end
     sideLabel:SetText(text or "")
+    sideIsPicked = false
     ZO_Scroll_ResetToTop(win:GetNamedChild("SideScroll"))
 end
 
 local function ShowPicked()
     local var = picked and Vars()[picked]
+    sideIsPicked = true
     if var then
         -- 2026.12.14.11: picking a variation checks the base you are on
         local warn = ""
@@ -104,13 +109,30 @@ local function ShowPicked()
         if not A.SameBase(var.snap, now) then
             warn = "|cFFC857Not your base now: you are on " .. A.BaseText(now) .. ". " .. A.BaseHint(var.snap) .. "|r\n\n"
         end
-        sideLabel:SetText(var.name .. "\n\n" .. warn .. A.Describe(var.snap))
+        -- 2026.12.15.35: with Gear storage on, each piece says where it is now
+        sideLabel:SetText(var.name .. "\n\n" .. warn .. A.Describe(var.snap, A.StorageOn() and A.GearWhere(var.snap) or nil))
     else
         sideLabel:SetText("Pick a variation on the left to see what it holds.\n\n"
             .. "To start: put on your skills, bars, attributes, gear and champion bar the way you want them, type a name in the box above the list and press Save new.\n\n"
             .. "Double-click a variation to load it. Undo puts back what you had on before the last load.")
     end
 end
+
+-- Draws the picked variation again (where its gear is may have changed), unless the side panel
+-- shows something else.
+function A.RefreshPicked()
+    if built and open and sideIsPicked then ShowPicked() end
+end
+
+-- 2026.12.15.36: what the Gear sets page hides while it shows, and the way back
+function A.PageControls()
+    local out = { win:GetNamedChild("Heads"), list, nameBox, search, win:GetNamedChild("Footer") }
+    for _, b in pairs(buttons) do out[#out + 1] = b end
+    return out
+end
+
+function A.SidePicked() ShowPicked() end
+function A.SideShows(text) return sideLabel:GetText() == text end
 
 local function UpdateButtons()
     local has = picked ~= nil and Vars()[picked] ~= nil
@@ -277,12 +299,15 @@ TidyClassSkills = function()
     tidied = true
     local removed = 0
     for _, var in pairs(Vars()) do
-        if not var.snap.partial and var.snap.skills then
-            local keep = {}
-            for _, e in ipairs(var.snap.skills) do
-                if Fits(e, var.snap) then keep[#keep + 1] = e else removed = removed + 1 end
+        if not var.snap.partial then
+            local keep, list = {}, A.Skills(var.snap)
+            for _, e in ipairs(list) do
+                if Fits(e, var.snap) then keep[#keep + 1] = e end
             end
-            var.snap.skills = keep
+            if #keep < #list then
+                removed = removed + #list - #keep
+                A.SetSkills(var.snap, keep)
+            end
         end
     end
     if removed > 0 then A.Msg(zo_strformat("Took out <<1>> class <<2>> from variations that can't use them (Class Mastery goes to pure class builds only).", removed, removed == 1 and "skill" or "skills")) end
@@ -294,13 +319,14 @@ local function PlanOthers(id, added)
     for otherId, other in pairs(Vars()) do
         if otherId ~= id and not other.snap.partial then
             local have = {}
-            for _, e in ipairs(other.snap.skills or {}) do have[e.l .. ":" .. e.i] = e end
+            for _, e in ipairs(A.Skills(other.snap)) do have[e.l .. ":" .. e.i] = e end
             local list = {}
             for _, e in ipairs(added) do
                 local h = have[e.l .. ":" .. e.i]
                 if Fits(e, other.snap) and (not h or (e.p and (h.k or 0) < (e.k or 0))) then
                     list[#list + 1] = e
-                    per[e.n or "?"] = (per[e.n or "?"] or 0) + 1
+                    local label = A.SkillLabel(e)
+                    per[label] = (per[label] or 0) + 1
                 end
             end
             if #list > 0 then plan[otherId], varCount = list, varCount + 1 end
@@ -314,16 +340,17 @@ local function AddToOthers(plan)
     for otherId, list in pairs(plan) do
         local other = Vars()[otherId]
         if other then
-            local have = {}
-            for _, e in ipairs(other.snap.skills or {}) do have[e.l .. ":" .. e.i] = e end
+            local have, skills = {}, A.Skills(other.snap)
+            for _, e in ipairs(skills) do have[e.l .. ":" .. e.i] = e end
             for _, e in ipairs(list) do
                 local h = have[e.l .. ":" .. e.i]
                 if not h then
-                    table.insert(other.snap.skills, { l = e.l, i = e.i, k = e.k, p = e.p, n = e.n })
+                    table.insert(skills, { l = e.l, i = e.i, k = e.k, p = e.p })
                 elseif e.p and (h.k or 0) < (e.k or 0) then
                     h.k = e.k
                 end
             end
+            A.SetSkills(other.snap, skills)   -- changed: saved as text again when the game saves
             count = count + 1
         end
     end
@@ -541,6 +568,7 @@ local function Build()
         "Type part of a variation's name or base to show only those.")
     search:SetAnchor(TOPLEFT, win, TOPLEFT, 330, 96)
     MakeButtons()
+    A.BuildSetsPage(win)   -- 2026.12.15.36: the Gear sets tab
     T().SkinAll(win)
 
     fragment = ZO_SimpleSceneFragment:New(win)
@@ -551,13 +579,16 @@ local function Build()
             A.RefreshWindow()
             if pendingText then
                 sideLabel:SetText(pendingText)
+                sideIsPicked = false
                 pendingText = nil
-            else
+            elseif not A.SetsPageOn() then
                 ShowPicked()
             end
+            A.RefreshSets()
         elseif newState == SCENE_FRAGMENT_HIDDEN then
             open = false
             T().HideTip()
+            A.HideSetWindows()
         end
     end)
     local scene = ZO_Scene:New(A.SCENE, SCENE_MANAGER)

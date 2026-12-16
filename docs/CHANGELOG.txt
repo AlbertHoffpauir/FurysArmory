@@ -1,3 +1,81 @@
+2026.12.15.48 (alpha 1)
+- The saved file is far smaller again. Everything kept for a character (variations, gear sets, groups, backups, Undo) is saved as lines of text while that character is not the one you play, and read back when you log in on it. On a character with 10 variations: about 650 KB before, about 80 KB now.
+- What older versions saved is converted the first time this version loads. Nothing you saved is lost.
+- The second full copies of armory builds are no longer kept: nothing read them, and the variations hold the builds.
+- Armory backup: the first copy is the one kept for good. An older "latest" copy from before this version is dropped; a later press of Back up armory keeps a latest one again.
+- Skill names are no longer saved with every build. They are looked up when shown.
+
+2026.12.15.47 (alpha 1)
+Fixes from a full review of the bank code.
+- Gear that waits for the bank no longer moves by itself. When you open the bank or a chest, a pop-up says what would come out and go back in and asks first. Cancel forgets it.
+- Wearing a gear set or a group only puts back pieces that belong to one of your saved gear sets or variations. Anything else you had on stays in your bag.
+- Bank moves wait for the game's answer instead of a fixed time: the next piece moves once the last one has arrived. A move that got no answer is tried once more in a fresh slot, then the run stops and says so.
+- A run stops when the bank or chest is closed, and what is left is named as waiting.
+- Loading a variation at an open bank does the gear first, before the skill respec closes the bank.
+- The load checklist takes its full look only when something changed (and every 10 seconds), not every 2 seconds.
+- A load that hangs is let go a minute after its last step, not a minute after its start, and its timers can no longer push a later load forward.
+- Store: checks again that the bank is open before anything comes off, says why when it can't start, and can't get stuck after an error.
+- An exact copy now also has the same level and champion rank.
+- A piece is looked at once more right before it goes on.
+- A full bag no longer leaves pieces in the bank when the put back made room: they are taken out in a second round.
+- A storage chest is read again as it closes, so pieces you moved by hand are known.
+
+2026.12.15.46 (alpha 1)
+- A much smaller saved file. A saved variation used to write every bought skill and every champion star as its own entry (about 1,200 saved values a build); now they are kept as a few lines of text and read back only when needed. What you saved before is converted the first time this version loads; nothing is lost.
+- The second full copy of an armory build is no longer kept when a variation made from that build already holds it.
+- Armory backup: the first copy is saved once instead of twice. A later backup is still kept next to it.
+
+2026.12.15.45 (alpha 1)
+- Side window at the bank: rows name the place instead of "here": "5 in bank", "2 in bag", or a storage chest by its name.
+
+2026.12.15.44 (alpha 1)
+- Fixed: a Lua error (Storage.lua, "attempt to index a number value") after the first piece moved into or out of the bank, so Store and bank swaps stopped at one piece.
+
+2026.12.15.43 (alpha 1)
+- Side window at the bank: Store now also takes the pieces you are wearing. The pop-up names them apart from the ones in your bag and warns that they come off; confirm and they go into the bank too.
+
+2026.12.15.42 (alpha 1)
+- New: a side window at the bank. With Gear storage on, a small Fury's Armory window opens next to your bank or a house storage chest and closes with it. A Show drop-down switches between Gear sets, Groups and Variations; each row says where its pieces are ("5 here" = in the bank open right now). Wear, or a double-click, runs right there; a variation loads in full through its checklist.
+- Store: puts the picked row's pieces that are in your bag into the open bank or chest, after showing which.
+- Fury's Armory settings > Gear storage > "Side window at the bank" turns it off.
+
+2026.12.15.41 (alpha 1)
+- New: Groups, a third tab in the window. A group is a name, tags and one gear set per set location (Body, Jewelry, Monster, Back bar, Mythic, One off; any of them can stay on None). Wear, or a double-click, puts every set of the group on in one go, with one set check for the whole outfit before anything moves.
+- A group points at your gear sets and does not copy them: change a set and every group that holds it follows. Delete a set and its groups show "set deleted" for that location.
+- When two sets of a group want the same slot the narrower location wins (Mythic and One off, then Back bar, Monster, Jewelry, Body), and the editor and the side panel say so.
+- "From what I have on" in the group editor picks the gear sets you are wearing right now.
+
+2026.12.15.40 (alpha 1)
+- Gear set editor: a slot's list no longer offers the very piece you picked for another slot of the set (the front bar weapon on the back bar's list). It shows again only when you own a second copy.
+
+2026.12.15.39 (alpha 1)
+- The load checklist stays on top of the other Fury windows, also after you click one of them.
+
+2026.12.15.38 (alpha 1)
+- Gear sets: the "Back bar too" tick is now a Weapons choice in the set editor, on any set with weapons: Both bars, Back bar or Front bar. A new set starts on both bars. A bar that joins the set fills in with weapons of the same set you own, and you can change them.
+
+2026.12.15.37 (alpha 1)
+- Gear sets: "Back bar too" in the set editor, on any set that has the front bar weapons. Tick it and the back bar's two slots join the set and fill in with weapons of the same set you own, so both bars carry the same set. Change them as you like.
+
+2026.12.15.36 (alpha 1)
+- New: Gear sets, on their own tab in the window (Variations | Gear sets). A gear set is a name plus the pieces for one set location (Body, Jewelry, Monster, Back bar, Mythic or One off). Sets belong to the character, not to a variation: Wear puts the set's pieces on over whatever you have on and leaves the rest alone.
+- Set locations: which slots belong to which location is yours to change, the same on all your characters. Body starts as chest, hands, waist, legs and feet; Jewelry as neck, both rings and the front bar weapons; Monster as head and shoulders; Back bar as the back bar weapons.
+- Set editor: pick one piece and the other slots fill in with pieces of the same set you own (only a suggestion, change any slot), or fill it from what you wear. Pieces come from what you wear and your bag, and from your bank and opened storage chests with Gear storage on.
+- Set check before anything moves: a set that would be short or over is named, and you choose to put it on anyway or cancel.
+- Mythic: picked on its own from the mythics you own. A piece of the 5-piece set it takes a slot from goes on your shoulders (your head when the mythic is the shoulders) to keep that set whole. None puts your set pieces back.
+- DPS, Heal and Tank headings on the Gear sets tab are tags to keep the list in order.
+- With Gear storage on, Wear takes pieces out of your open bank and puts the replaced ones back, and finishes by itself the next time you open the bank.
+- Settings: the "Use the bank and storage chests" tip no longer names ESO Plus bank space on its own. It is one bank.
+
+2026.12.15.35 (alpha 1)
+- New: Gear storage (Fury's Armory settings > Gear storage, off until you turn it on). Load a variation at your bank or a house storage chest and its gear comes out and goes on; the gear of the variation you left goes back in. Away from the bank, gear in your bag goes on and the rest finishes by itself the next time you open the bank or the chest. The checklist shows "3 of 5" while pieces move, and a button calls your banker assistant.
+- Duplicate sets: a piece is found by the exact copy that was saved first, then any copy with the same item, trait, quality and enchant. Two identical rings take two copies. A near match (another enchant or quality) is used only when there is no exact copy, and is named.
+- The side panel shows where each piece of the picked variation is (worn, bag, bank with the number of copies, a chest you opened, not found) while Gear storage is on.
+- A variation now counts as "on" with an exact copy of a piece, not only the very piece that was saved.
+
+2026.12.15.34 (alpha 1)
+- Code tidy from the ESOUI review: no fallbacks on game calls that always return a number, no existence checks on the game's own Character window. No change in what you see.
+
 2026.12.15.33 (alpha 1)
 - Out of skill points on a load: the checklist now says how to get them back first (load your base at the armory again, which clears your skills, then load the variation), then names what wasn't kept (hover for the whole list).
 

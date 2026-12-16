@@ -80,6 +80,290 @@ local function SkillName(skillData)
     return progression and Clean(progression:GetName()) or "?"
 end
 
+------------------------------------------------------------------------------
+-- 2026.12.15.46: a small saved file. A saved build used to write every bought skill as its own
+-- little table (about 900 saved values a build) and every champion star as another. Now a build
+-- at rest keeps them as a few lines of text (s.sk, s.cps); the lists are made again only when
+-- something reads them. A.Skills(s) and A.Spent(s) read either form, so nothing else cares.
+local PACK_BYTES = 1500          -- a saved text value has to stay well under 2000 bytes
+local unpacked = {}              -- [build] = { skills = list, spent = list } made from the text
+
+local function Chunks(records)
+    local out, line, size = {}, {}, 0
+    for _, r in ipairs(records) do
+        if size + #r + 1 > PACK_BYTES and #line > 0 then
+            out[#out + 1] = table.concat(line, "~")
+            line, size = {}, 0
+        end
+        line[#line + 1] = r
+        size = size + #r + 1
+    end
+    if #line > 0 then out[#out + 1] = table.concat(line, "~") end
+    return out
+end
+
+-- 2026.12.15.48: skills are written line by line, "<line>:<skill>.<rank or morph>[p],..." (p =
+-- passive), in the order they were saved. No names: A.SkillLabel looks one up when it is shown.
+local function PackSkills(list)
+    local records, line, parts = {}, nil, nil
+    for _, e in ipairs(list) do
+        if e.l ~= line then
+            if parts then records[#records + 1] = line .. ":" .. table.concat(parts, ",") end
+            line, parts = e.l, {}
+        end
+        parts[#parts + 1] = e.i .. "." .. (e.k or 0) .. (e.p and "p" or "")
+    end
+    if parts then records[#records + 1] = line .. ":" .. table.concat(parts, ",") end
+    return Chunks(records)
+end
+
+local function UnpackSkills(chunks)
+    local list = {}
+    for _, chunk in ipairs(chunks) do
+        for record in string.gmatch(chunk, "[^~]+") do
+            if string.find(record, "^", 1, true) then
+                -- 2026.12.15.46 and .47 wrote one skill a record: line^skill^rank^passive^name
+                local l, i, k, p = string.match(record, "^(%d+)%^(%d+)%^(%-?%d+)%^(%d)")
+                if l then list[#list + 1] = { l = tonumber(l), i = tonumber(i), k = tonumber(k), p = p == "1" or nil } end
+            else
+                local l, rest = string.match(record, "^(%d+):(.*)$")
+                l = tonumber(l)
+                if l then
+                    for i, k, p in string.gmatch(rest, "(%d+)%.(%-?%d+)(p?)") do
+                        list[#list + 1] = { l = l, i = tonumber(i), k = tonumber(k), p = p == "p" or nil }
+                    end
+                end
+            end
+        end
+    end
+    return list
+end
+
+local function PackSpent(list)
+    local records = {}
+    for _, e in ipairs(list) do records[#records + 1] = e.id .. "^" .. e.p end
+    return Chunks(records)
+end
+
+local function UnpackSpent(chunks)
+    local list = {}
+    for _, chunk in ipairs(chunks) do
+        for id, p in string.gmatch(chunk, "(%d+)%^(%d+)") do
+            list[#list + 1] = { id = tonumber(id), p = tonumber(p) }
+        end
+    end
+    return list
+end
+
+local function Unpacked(s)
+    local u = unpacked[s]
+    if not u then
+        u = {}
+        unpacked[s] = u
+    end
+    return u
+end
+
+-- Every bought skill of a build, as a list of { l, i, k, p, n }. Read only: to change the list,
+-- hand the changed one to A.SetSkills.
+function A.Skills(s)
+    if s.skills then return s.skills end
+    if not s.sk then return {} end
+    local u = Unpacked(s)
+    if not u.skills then u.skills = UnpackSkills(s.sk) end
+    return u.skills
+end
+
+function A.SetSkills(s, list)
+    s.skills, s.sk = list, nil
+    unpacked[s] = nil
+end
+
+-- Every champion point of a build, star by star; nil for a build saved before those were kept.
+function A.Spent(s)
+    if s.cpSpent then return s.cpSpent end
+    if not s.cps then return nil end
+    local u = Unpacked(s)
+    if not u.spent then u.spent = UnpackSpent(s.cps) end
+    return u.spent
+end
+
+-- Puts one build to rest. The lists it had stay at hand for this session.
+function A.PackSnap(s)
+    if type(s) ~= "table" then return end
+    if s.skills then
+        Unpacked(s).skills = s.skills
+        s.sk, s.skills = PackSkills(s.skills), nil
+    end
+    if s.cpSpent then
+        Unpacked(s).spent = s.cpSpent
+        s.cps, s.cpSpent = PackSpent(s.cpSpent), nil
+    end
+end
+
+-- A saved skill's name, for a note or a list: looked up from the game (2026.12.15.48), in the
+-- rank or morph that was saved.
+function A.SkillLabel(e)
+    if e.n then return e.n end
+    local skill = A.SkillData(e.l, e.i)
+    local progression = skill and (skill:GetProgressionData(e.k or 0) or skill:GetCurrentProgressionData())
+    return progression and Clean(progression:GetName()) or "?"
+end
+
+------------------------------------------------------------------------------
+-- 2026.12.15.48: a character at rest. Everything Fury's Armory keeps for a character (its
+-- variations, gear sets, groups, backups, Undo) is one text, cut into lines, while that character
+-- is not the one you play: c = { who = name, z = { lines } }. The game writes every single value
+-- of a table on its own line behind 40 spaces, so the same data as text is about a tenth the size,
+-- and the game has that much less to read at every login. A.Char() wakes the character you are
+-- on; the game is handed the text again each time it is about to save.
+--   Text form: n<number>;  t  f  s<length>:<bytes>  {<key><value>...}
+local function Write(v, out)
+    local kind = type(v)
+    if kind == "number" then
+        local text = tostring(v)
+        if tonumber(text) ~= v then text = string.format("%.17g", v) end
+        out[#out + 1] = "n" .. text .. ";"
+    elseif kind == "boolean" then
+        out[#out + 1] = v and "t" or "f"
+    elseif kind == "string" then
+        out[#out + 1] = "s" .. #v .. ":" .. v
+    elseif kind == "table" then
+        out[#out + 1] = "{"
+        for k, x in pairs(v) do
+            local kk, xk = type(k), type(x)
+            if (kk == "number" or kk == "string") and (xk == "number" or xk == "boolean" or xk == "string" or xk == "table") then
+                Write(k, out)
+                Write(x, out)
+            end
+        end
+        out[#out + 1] = "}"
+    end
+end
+
+-- Reads one value at pos: the value and the position after it, or nil when the text is damaged.
+local function Read(s, pos)
+    local c = string.sub(s, pos, pos)
+    if c == "n" then
+        local stop = string.find(s, ";", pos, true)
+        local value = stop and tonumber(string.sub(s, pos + 1, stop - 1))
+        if value == nil then return nil end
+        return value, stop + 1
+    elseif c == "t" then
+        return true, pos + 1
+    elseif c == "f" then
+        return false, pos + 1
+    elseif c == "s" then
+        local colon = string.find(s, ":", pos, true)
+        local len = colon and tonumber(string.sub(s, pos + 1, colon - 1))
+        if not len or colon + len > #s then return nil end
+        return string.sub(s, colon + 1, colon + len), colon + len + 1
+    elseif c == "{" then
+        local t = {}
+        pos = pos + 1
+        while string.sub(s, pos, pos) ~= "}" do
+            local k, v
+            k, pos = Read(s, pos)
+            if k == nil or pos == nil then return nil end
+            v, pos = Read(s, pos)
+            if v == nil or pos == nil then return nil end
+            t[k] = v
+        end
+        return t, pos + 1
+    end
+    return nil
+end
+
+-- Cuts a text into saved lines. Never inside a character of more than one byte.
+local function Cut(text)
+    local out, at, size = {}, 1, #text
+    while at <= size do
+        local stop = zo_min(at + PACK_BYTES - 1, size)
+        while stop < size and stop > at do
+            local b = string.byte(text, stop + 1)
+            if b < 128 or b >= 192 then break end
+            stop = stop - 1
+        end
+        out[#out + 1] = string.sub(text, at, stop)
+        at = stop + 1
+    end
+    return out
+end
+
+local AWAKE = { who = true }   -- stays readable while the character is at rest
+
+-- Wakes a character: its text becomes tables again. Damaged text is never thrown away: it is
+-- kept under zBad and the character starts empty.
+function A.Wake(c)
+    if not c.z then return end
+    local text = table.concat(c.z)
+    local body, pos = Read(text, 1)
+    if type(body) == "table" and pos == #text + 1 then
+        for k, v in pairs(body) do
+            if c[k] == nil then c[k] = v end
+        end
+    else
+        c.zBad = c.z
+        A.Msg("The saved data of " .. (c.who or "this character") .. " could not be read. It is kept as it is; nothing was thrown away.")
+    end
+    c.z = nil
+end
+
+-- Puts a character to rest. The text is read back once before the tables are let go; if that
+-- fails the character simply stays as tables.
+function A.Rest(c)
+    if c.z then return end
+    for _, var in pairs(c.vars or {}) do A.PackSnap(var.snap) end
+    if c.undo then A.PackSnap(c.undo.snap) end
+    local body = {}
+    for k, v in pairs(c) do
+        if not AWAKE[k] and k ~= "zBad" then body[k] = v end
+    end
+    local out = {}
+    Write(body, out)
+    local text = table.concat(out)
+    local back, pos = Read(text, 1)
+    if type(back) ~= "table" or pos ~= #text + 1 then return end
+    for k in pairs(body) do c[k] = nil end
+    c.z = Cut(text)
+end
+
+-- Every character goes to rest: each time the game is about to save (logout, quit, reload, and
+-- every loading screen, which looks the same to an addon). A load that is running keeps its
+-- character awake.
+function A.PackAll()
+    local mine = A.SV().chars and A.SV().chars[GetCurrentCharacterId()]
+    for _, c in pairs(A.SV().chars or {}) do
+        if not (c == mine and A.IsLoading()) then A.Rest(c) end
+    end
+    unpacked = {}
+end
+
+-- When the addon loads: what an older version saved as tables is tidied and put to rest. A
+-- character already at rest is not touched (and not read), so this costs nothing from then on.
+--   - the second full copies of armory builds (c.armoryFull) go: nothing ever read them, and the
+--     variations hold the builds
+--   - one armory backup: the first. (A later press of Back up armory still keeps a latest one.)
+--   - skills without their names
+function A.TidySaved()
+    for _, c in pairs(A.SV().chars or {}) do
+        if not c.z then
+            if c.form ~= 48 then   -- once per character
+                c.armoryFull = nil
+                if c.firstBackup then c.backup = nil elseif c.backup then c.firstBackup, c.backup = c.backup, nil end
+                local function Renew(s)
+                    if type(s) == "table" and (s.sk or s.skills) then A.SetSkills(s, A.Skills(s)) end
+                end
+                for _, var in pairs(c.vars or {}) do Renew(var.snap) end
+                if c.undo then Renew(c.undo.snap) end
+                c.form = 48
+            end
+            A.Rest(c)
+        end
+    end
+    unpacked = {}
+end
+
 function A.Capture()
     local s = { at = os.time(), curse = GetPlayerCurseType(), mundus = A.LiveMundus(),
                 skills = {}, lines = {}, bars = {}, attr = {}, gear = {}, cp = {} }
@@ -126,7 +410,7 @@ function A.Capture()
     end
     local first, last = GetAssignableChampionBarStartAndEndSlots()
     for slot = first, last do
-        s.cp[#s.cp + 1] = { s = slot, id = GetSlotBoundId(slot, HOTBAR_CATEGORY_CHAMPION) or 0 }
+        s.cp[#s.cp + 1] = { s = slot, id = GetSlotBoundId(slot, HOTBAR_CATEGORY_CHAMPION) }
     end
     -- 2026.12.15.27 (Albert: P4 "I thought that was a given"): every champion point spent, star by
     -- star, so a load can buy them again from unspent points (free) after the base is loaded
@@ -148,7 +432,7 @@ end
 ------------------------------------------------------------------------------
 function A.SkillsKey(s)
     local parts = {}
-    for _, e in ipairs(s.skills or {}) do parts[#parts + 1] = e.l .. ":" .. e.i .. ":" .. tostring(e.k or 0) end
+    for _, e in ipairs(A.Skills(s)) do parts[#parts + 1] = e.l .. ":" .. e.i .. ":" .. tostring(e.k or 0) end
     table.sort(parts)
     return table.concat(parts, ",")
 end
@@ -175,7 +459,7 @@ end
 -- Has every star the variation spent points on at least that many now? (Points you have on
 -- top don't count against it: removing points costs gold, so a load never does.)
 function A.CpSpentOk(target)
-    for _, e in ipairs(target.cpSpent or {}) do
+    for _, e in ipairs(A.Spent(target) or {}) do
         if GetNumPointsSpentOnChampionSkill(e.id) < e.p then return false end
     end
     return true
@@ -183,7 +467,7 @@ end
 
 local function CpSpentKey(s)
     local parts = {}
-    for _, e in ipairs(s.cpSpent or {}) do parts[#parts + 1] = e.id .. ":" .. e.p end
+    for _, e in ipairs(A.Spent(s) or {}) do parts[#parts + 1] = e.id .. ":" .. e.p end
     table.sort(parts)
     return table.concat(parts, ",")
 end
@@ -198,8 +482,8 @@ end
 -- bought with the same morph; everything else you have bought doesn't count.
 local function HasBarSkills(partial, full)
     local have = {}
-    for _, e in ipairs(full.skills or {}) do have[e.l .. ":" .. e.i] = e.k or 0 end
-    for _, e in ipairs(partial.skills or {}) do
+    for _, e in ipairs(A.Skills(full)) do have[e.l .. ":" .. e.i] = e.k or 0 end
+    for _, e in ipairs(A.Skills(partial)) do
         if have[e.l .. ":" .. e.i] ~= (e.k or 0) then return false end
     end
     return true
@@ -213,8 +497,8 @@ A.HasBarSkills = HasBarSkills
 -- its rank or higher. Extra skills you bought since don't count against it, so no respec for them.
 function A.HasAllSkills(target, live)
     local have = {}
-    for _, e in ipairs(live.skills or {}) do have[e.l .. ":" .. e.i] = e end
-    for _, e in ipairs(target.skills or {}) do
+    for _, e in ipairs(A.Skills(live)) do have[e.l .. ":" .. e.i] = e end
+    for _, e in ipairs(A.Skills(target)) do
         local h = have[e.l .. ":" .. e.i]
         if not h then return false end
         if e.p then
@@ -258,11 +542,14 @@ function A.BarsMatch(target, live)
     return true
 end
 
+-- 2026.12.15.35 (duplicate sets): a slot matches with the saved piece itself or an exact copy of
+-- it (same item, trait, quality and enchant).
 function A.GearMatch(target, live)
     local worn = {}
-    for _, g in ipairs(live.gear or {}) do worn[g.e] = g.u end
+    for _, g in ipairs(live.gear or {}) do worn[g.e] = g end
     for _, g in ipairs(target.gear or {}) do
-        if worn[g.e] ~= g.u then return false end
+        local w = worn[g.e]
+        if not w or (w.u ~= g.u and A.ItemSig(w.link) ~= A.ItemSig(g.link)) then return false end
     end
     return true
 end
@@ -279,7 +566,7 @@ end
 ------------------------------------------------------------------------------
 local function SkillMap(s)
     local m = {}
-    for _, e in ipairs(s.skills or {}) do m[e.l .. ":" .. e.i] = e end
+    for _, e in ipairs(A.Skills(s)) do m[e.l .. ":" .. e.i] = e end
     return m
 end
 
@@ -292,10 +579,10 @@ function A.Changes(old, new)
         local bought, ranked, dropped = {}, {}, {}
         for key, e in pairs(n) do
             local was = o[key]
-            if not was then bought[#bought + 1] = e.n or "?"
-            elseif (was.k or 0) ~= (e.k or 0) then ranked[#ranked + 1] = e.n or "?" end
+            if not was then bought[#bought + 1] = A.SkillLabel(e)
+            elseif (was.k or 0) ~= (e.k or 0) then ranked[#ranked + 1] = A.SkillLabel(e) end
         end
-        for key, e in pairs(o) do if not n[key] then dropped[#dropped + 1] = e.n or "?" end end
+        for key, e in pairs(o) do if not n[key] then dropped[#dropped + 1] = A.SkillLabel(e) end end
         for _, list in ipairs({ bought, ranked, dropped }) do table.sort(list) end
         if #bought > 0 then Add("New skills: " .. table.concat(bought, ", ")) end
         if #ranked > 0 then Add("Rank or morph: " .. table.concat(ranked, ", ")) end
@@ -322,7 +609,7 @@ function A.Changes(old, new)
         Add("Attributes: " .. table.concat(parts, ", "))
     end
     if A.CpKey(old) ~= A.CpKey(new) then Add("Champion bar changed") end
-    if not old.cpSpent and new.cpSpent and #new.cpSpent > 0 then
+    if not A.Spent(old) and A.Spent(new) and #A.Spent(new) > 0 then
         Add("Champion points saved star by star (new)")
     elseif CpSpentKey(old) ~= CpSpentKey(new) then
         Add("Champion points changed")
@@ -376,7 +663,8 @@ end
 local ATTR_NAMES = { "Health", "Magicka", "Stamina" }
 
 -- A plain text summary of a snapshot, for the window's side panel.
-function A.Describe(s)
+-- where (optional): a tag per equip slot saying where that piece is now (A.GearWhere).
+function A.Describe(s, where)
     local lines = { "Base: " .. A.BaseText(s), "" }
     for _, cat in ipairs(A.BARS) do
         local bar = (s.bars or {})[cat]
@@ -398,8 +686,13 @@ function A.Describe(s)
     lines[#lines + 1] = "Gear:"
     for _, g in ipairs(s.gear or {}) do
         lines[#lines + 1] = "   " .. Clean(GetString("SI_EQUIPSLOT", g.e)) .. ": " .. Clean(GetItemLinkName(g.link))
+            .. (where and where[g.e] and ("  " .. where[g.e]) or "")
+    end
+    if where then
+        lines[#lines + 1] = ""
+        lines[#lines + 1] = "|c8A86B0Not found: no copy is on this character, in your bank or in a storage chest you opened since you logged in. Another character may have it.|r"
     end
     lines[#lines + 1] = ""
-    lines[#lines + 1] = zo_strformat("Skills bought: <<1>>", #(s.skills or {}))
+    lines[#lines + 1] = zo_strformat("Skills bought: <<1>>", #A.Skills(s))
     return table.concat(lines, "\n")
 end

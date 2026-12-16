@@ -111,10 +111,11 @@ function A.BackupArmory()
     local builds = {}
     for b = 1, count do builds[#builds + 1] = ReadBuild(b) end
     local c = A.Char()
-    c.backup = { at = os.time(), who = GetUnitName("player"), builds = builds }
-    if not c.firstBackup then c.firstBackup = c.backup end
+    local backup = { at = os.time(), who = GetUnitName("player"), builds = builds }
+    -- 2026.12.15.46: the first copy is saved once; "latest" is kept apart only when it is a later one
+    if c.firstBackup then c.backup = backup else c.firstBackup = backup end
     A.Msg(zo_strformat("Saved a written copy of your <<1>> armory builds; it shows in the side panel. Your first copy is always kept too: /farmory first.", count))
-    A.ShowText(A.BackupText(c.backup))
+    A.ShowText(A.BackupText(backup))
 end
 
 function A.ShowFirstBackup()
@@ -140,7 +141,7 @@ local function ArmorySnap(b)
     for _, cat in ipairs(A.BARS) do
         local bar = {}
         for slot = A.FIRST_SLOT, A.LAST_SLOT do
-            local id = GetArmoryBuildSlotBoundId(b, slot, cat) or 0
+            local id = GetArmoryBuildSlotBoundId(b, slot, cat)
             local progression = id ~= 0 and SKILLS_DATA_MANAGER:GetProgressionDataByAbilityId(id) or nil
             if progression then
                 local skill = progression:GetSkillData()
@@ -172,7 +173,7 @@ local function ArmorySnap(b)
     end
     local first, last = GetAssignableChampionBarStartAndEndSlots()
     for slot = first, last do
-        snap.cp[#snap.cp + 1] = { s = slot, id = GetArmoryBuildSlotBoundId(b, slot, HOTBAR_CATEGORY_CHAMPION) or 0 }
+        snap.cp[#snap.cp + 1] = { s = slot, id = GetArmoryBuildSlotBoundId(b, slot, HOTBAR_CATEGORY_CHAMPION) }
     end
     return snap, unread
 end
