@@ -2,11 +2,15 @@ This addon's code was written with the assistance of an AI coding assistant (Cla
 
 **Requires:** LibAddonMenu-2.0, LibFury (2026.12.15.01 or newer) and LibAsync (LibFury needs it). In Minion, search for each name.
 
+**Download:** [Fury's Armory on ESOUI](https://www.esoui.com/downloads/info5236.html), or in Minion search for Fury's Armory.
+
 # Fury's Armory (alpha)
 
 More builds than the armory has slots. Your armory keeps only what nothing else can change: your curse and your mundus (your "base"). Fury's Armory keeps everything else as variations: skills and morphs, all your bars (werewolf bar too), attributes, gear and the champion bar. Pick one and a checklist walks you through the load, using the game's own free respec.
 
 And no champion point respec fees\*: save your bases with no champion points spent, and every variation gets its own stars for free.
+
+**Video tutorial:** new to Fury's Armory? See how it works in my video. [Watch it on YouTube](https://youtube.com/live/IZMRIGZ4n1k).
 
 **Alpha:** this is the first public test. Press Back up armory before anything else, and please report anything odd in the comments.
 
@@ -41,6 +45,11 @@ One click on **From armory** turns every armory build you have into a variation.
 Keep your sets in the bank instead of your bag.
 - Load a variation at your bank or a storage chest in your house: its gear comes out and goes on, and the gear of the variation you just left goes back in.
 - Load away from the bank: gear in your bag goes on, and the checklist says what is waiting. The next time you open your bank or the chest, a pop-up asks whether to finish it; nothing moves until you say so. A button calls your banker assistant if you own one.
+- The same side window can open next to your inventory (its own setting, off until you turn it on), so your gear sets, groups and variations are in view while you go through your bag.
+- "Full window" in the side window (or /farmory) opens the whole Fury's Armory window right there, without closing the bank or the inventory, to make and change gear sets, groups and variations.
+- Saved gear, both optional: the game's own lock on every piece saved in a gear set or variation, and the armory icon (in violet) on those pieces in your bag and bank lists.
+- Look, optional: each variation can keep your skill styles, outfit, title, costume, mount, pet and the rest of your look, and put them back when it loads.
+- Quickslots, optional: each variation can keep its own quickslot wheel.
 - Duplicate sets: keep as many copies of a set in the bank as you like, so several characters can use the same build. The copy that was saved is used if it is there, otherwise any copy with the same item, trait, quality, enchant and level. Two identical rings take two copies.
 - No exact copy? A near match (same item and trait, another enchant or quality) is used and named.
 - The side panel shows where each piece is: worn, bag, bank (with the number of copies), a chest you opened, or not found.
@@ -59,6 +68,25 @@ Swap one set without making a new variation, for example when another tank in yo
 - Mythic: picked on its own. A mythic takes a slot from a 5-piece set, so a piece of that set you own goes on your shoulders (your head when the mythic is the shoulders) to keep it whole.
 - Groups (the Groups tab): one gear set per set location under a name, for example your off tank outfit. Wear puts all of them on in one go, with one set check for the whole outfit. A group points at your sets, so changing a set changes every group that holds it.
 - DPS, Heal and Tank are tags to keep the list in order. Any set can have any of them.
+
+## Shared builds
+One build for all your characters, on every account on this PC. Pick a variation and press Share: it moves to "Shared with all characters" at the top of the list. There is one build, no copies.
+- A shared build goes on whatever base you are on. Its gear is found by description, so each character uses its own copies.
+- Change it on another character and press Save new: it saves as a variation of it ("Build 1 - Sorcerer"), listed under it, and is its own build from then on.
+- Update on a shared build asks first, because every character gets the change.
+- Made on another class? Before it loads, a pop-up says which class skills are left off and which gear was found. A build with more lines of other classes than your character may use lets you pick which of its lines come along.
+- Unshare moves a shared build back into one character's list.
+- A Class column shows what each build was made on; other classes are dimmed but still load.
+
+## ESO-Hub builds
+The ESO-Hub button at the top of the window:
+- Import a build from ESO-Hub: on ESO-Hub press Copy to Clipboard under Addon Export, paste it, and the window shows what the build holds checked against your character (class, skills, both bars, attributes, champion, gear, mundus). Save as variation adds it as a new variation on the base you are on now. Nothing changes on your character until you load it.
+- Skills on lines you haven't unlocked, class skills you can't use and scribed skills with other scripts are listed and left out, never guessed.
+- Short on champion points: the slotted stars go in first, then the rest in ESO-Hub's order until your points run out. The load says what is still missing.
+- Gear by description: ESO-Hub names a piece (slot, weight or weapon, set, trait, enchant), not an item. Any matching piece of yours is used, best quality and level first. Close matches (another trait, weight or enchant) are used and named. Missing pieces stay as they are.
+- Open a variation on ESO-Hub: the game asks first, then ESO-Hub's build editor opens with the variation filled in. Copy as ESO-Hub text gives you the build string to copy.
+
+The ESO-Hub string format: thanks to Caro's Skill Point Saver (Irniben) and Combat Metrics (Solinur), where I learned it. Fury's Armory's code is its own.
 
 ## Start
 It starts turned off. Settings > Addons > Fury's Armory > Start here opens a short guide; its first step turns Fury's Armory on. /farmory opens the window.

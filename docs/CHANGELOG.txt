@@ -1,3 +1,78 @@
+2026.12.16.09 (alpha 1)
+- New: Unshare. With a shared build picked, the Share button reads Unshare: it moves the build into the list of the character you are on (asks first). Your other characters stop seeing it; variations saved under it stay shared.
+
+2026.12.16.08 (alpha 1)
+- New: a build with more class lines from other classes than your character may use (three other classes, or a pure build of another class) asks first. The game keeps at least one line of your own class and allows one line from each other class, so you pick which build lines come along (the ones with the most bar skills start ticked) and which of your own lines fill the other slots. Class mastery doesn't come along.
+- Fix: the check before loading a build from another class said every class skill of another class was left off, even on lines you have trained.
+- Fix: an ESO-Hub import left out lines of other classes you have trained.
+
+2026.12.16.07 (alpha 1)
+- Fix: Update said "already matches" when only the scribing scripts were new or changed, and kept none. Scripts now count as a change.
+
+2026.12.16.06 (alpha 1)
+- Scribed skills: Save new and Update keep the three scripts on each scribed skill. The side panel lists them, the ESO-Hub export sends them, and an ESO-Hub import keeps the build's. The game only changes scripts at a scribing altar, so a load names any scribed skill whose scripts differ instead of changing them.
+
+2026.12.16.05 (alpha 1)
+- Champion points for imported and shared builds, when you don't have them all: the slotted stars and their paths first, then the passive stars, and last the slottable stars that are not on the bar (they do nothing until slotted).
+- Shared builds fill champion points the same way, since another character may have fewer.
+
+2026.12.16.04 (alpha 1)
+- ESO-Hub: Copy and Open use the variation you have on when none is picked in the list (before, they did nothing). With neither, a note says to pick one.
+- ESO-Hub: passive ranks are kept within each passive's top rank in the export.
+
+2026.12.16.03 (alpha 1)
+- ESO-Hub: the button's arrow showed as a box; it is the game's own arrow now.
+- ESO-Hub: Open closes the Fury's Armory window first, so the game's "open URL" question isn't hidden behind it.
+- ESO-Hub: Copy gives the build string only.
+- ESO-Hub: the export now matches Combat Metrics' (curse, the three class lines, passives at their rank, no crafting passives, champion bar tree by tree, empty food and potions).
+
+2026.12.16.02 (alpha 1)
+- New: shared builds. Share moves a variation to "Shared with all characters": every character on this PC can load it, on any base, with its own copies of the gear. Save new with a shared build picked saves a variation of it under it. Update asks first; loading one made on another class says first what comes along.
+- New: Class column in the list.
+
+2026.12.16.01 (alpha 1)
+- New: ESO-Hub button at the top of the window. Import a build from ESO-Hub (paste its Addon Export) as a new variation, with a check of what fits your character first; open a variation in ESO-Hub's build editor; or copy its ESO-Hub string.
+- Imported variations pick their gear by description each time they load (exact match first, then a close one), and spend champion points in the build's order when you don't have them all.
+
+2026.12.15.59 (alpha 1)
+- New, off until you turn it on: Fury's Armory settings > Quickslots > "Save and put back my quickslots". Each variation keeps its own quickslot wheel (potions, food, mementos), so a tank and a damage variation on the same base each get their own. Items come from your bag.
+- New, off until you turn it on: Fury's Armory settings > Look > "Save and put back my look". Save new and Update keep the skill style on every skill the variation has, your outfit, title, costume, hat, hair, skin, polymorph, markings, adornments, personality, mount and pet. Loading the variation puts them back at the end, one at a time.
+
+2026.12.15.58 (alpha 1)
+- New: variations keep your group finder role (Damage, Healer or Tank). Save new and Update take the role you have selected; loading sets it as the last step, with its own line on the checklist. The game won't change your role while you are queued: then the checklist says so.
+- New: a Role drop-down under the picked variation in the window sets its role without loading it, for variations saved before this version.
+
+2026.12.15.57 (alpha 1)
+- Fix: the mark on saved gear did not show on rows that already had a status icon (such as the lock). It is now a small violet armory icon of its own on the corner of the item's picture, and shows right away when you turn it on or save a set.
+
+2026.12.15.56 (alpha 1)
+- Fix: picking Mythic as the Set location gave an error (Sets.lua:103).
+
+2026.12.15.55 (alpha 1)
+- New, off until you turn it on: Fury's Armory settings > Saved gear > "Lock saved gear". Every piece saved in a gear set or a variation gets the game's own lock. Fury's Armory never unlocks a piece; that stays your call.
+- New, off until you turn it on: "Mark saved gear in my bag and bank". Saved pieces show the armory icon, in violet, in your bag, bank and storage chest lists.
+
+2026.12.15.54 (alpha 1)
+- Gear set editor: Find a piece now picks the Set location for you. Type a name, and the editor moves to the location the matching pieces belong to (until you pick a piece; the drop-down still changes it any time).
+- Mythic sets work without marking a slot first: the Mythic location shows the slots your own mythics go in.
+
+2026.12.15.53 (alpha 1)
+- Gear set editor: when Find a piece matches nothing for the slots of this set location, the list now says where the matching pieces are ("3 pieces with that name are Jewelry") and one click switches the set to that location.
+
+2026.12.15.52 (alpha 1)
+- New: the whole Fury's Armory window can open at the bank, a storage chest or your inventory without closing them, so you can make and change gear sets, groups and variations right there. Press "Full window" in the side window, or type /farmory. It closes with the bank or the inventory and keeps its own place there.
+
+2026.12.15.51 (alpha 1)
+- Settings: "Side window at the inventory" moved into the Gear storage box, right under "Side window at the bank". It still works with Gear storage off.
+
+2026.12.15.50 (alpha 1)
+- New: the side window can open next to your inventory too, so you can look at your gear sets, groups and variations while you go through your bag. Fury's Armory settings > Gear storage > "Side window at the inventory", off until you turn it on. It does not need Gear storage.
+- At the inventory, Wear puts on what is in your bag; Store shows only while a bank or chest is open. The window keeps its own place there, apart from its place at the bank.
+
+2026.12.15.49 (alpha 1)
+- New gear set: the name fills in by itself from the set you pick (other locations than Body get the location added, "Pearlescent Ward jewelry"). It follows your picks until you type a name of your own.
+- New group: the name fills in with short forms of its sets ("LE / PW / Tremor"), and follows your picks until you type one of your own.
+
 2026.12.15.48 (alpha 1)
 - The saved file is far smaller again. Everything kept for a character (variations, gear sets, groups, backups, Undo) is saved as lines of text while that character is not the one you play, and read back when you log in on it. On a character with 10 variations: about 650 KB before, about 80 KB now.
 - What older versions saved is converted the first time this version loads. Nothing you saved is lost.
