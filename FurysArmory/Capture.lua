@@ -783,6 +783,32 @@ function A.Describe(s, where)
     for _, c in ipairs(s.cp or {}) do
         lines[#lines + 1] = "   " .. (c.id ~= 0 and Clean(GetChampionSkillName(c.id)) or "(empty)")
     end
+    -- 2026.12.18.11 (Albert: "not seeing the passive champion stars on the side panel"): they were
+    -- saved star by star since .15.27 but never shown. Listed by tree in the game's order.
+    local spent = A.Spent(s)
+    if spent and #spent > 0 and IsChampionSystemUnlocked() then
+        local points = {}
+        for _, e in ipairs(spent) do points[e.id] = e.p end
+        local passive = {}
+        for d = 1, GetNumChampionDisciplines() do
+            local stars = {}
+            for k = 1, GetNumChampionDisciplineSkills(d) do
+                local id = GetChampionSkillId(d, k)
+                if points[id] and not CanChampionSkillTypeBeSlotted(GetChampionSkillType(id)) then
+                    stars[#stars + 1] = "      " .. Clean(GetChampionSkillName(id)) .. " " .. points[id]
+                end
+            end
+            if #stars > 0 then
+                passive[#passive + 1] = "   " .. Clean(GetChampionDisciplineName(d)) .. ":"
+                for _, line in ipairs(stars) do passive[#passive + 1] = line end
+            end
+        end
+        if #passive > 0 then
+            lines[#lines + 1] = ""
+            lines[#lines + 1] = "Passive champion stars:"
+            for _, line in ipairs(passive) do lines[#lines + 1] = line end
+        end
+    end
     lines[#lines + 1] = ""
     lines[#lines + 1] = "Gear:"
     -- 2026.12.16.01 (EH6): an ESO-Hub variation names its pieces by description; the piece of
