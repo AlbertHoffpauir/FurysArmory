@@ -1,3 +1,6 @@
+2026.12.17.24 (alpha 1)
+- New: a key for Fury's Armory. Controls > Keybindings > Fury's Armory > "Open/close Fury's Armory". It opens the window, or the settings while Fury's Armory is turned off.
+
 2026.12.17.23 (alpha 1)
 - New: favorites. Click the star at the front of a variations row: a favorite shows a gold star and name and sorts first in its group. Shared builds can be favorites too.
 - New: Auto load the base (setting, off). Open the armory and the base the checklist needs loads by itself, and the game's "restored" pop-up closes.
