@@ -139,6 +139,7 @@ local ROLE_CHOICES = {
 -- Only with Gear storage and its put back on (nothing is put back otherwise).
 local keepDrop
 local setsBtn   -- 2026.12.18.18: the picked variation's gear sets
+local wornBtn   -- 2026.12.18.20: From what I wear, while the variation has no sets
 local KEEP_CHOICES = { { id = "bank", label = "Bank" }, { id = "bag", label = "Bag" } }
 
 local function ShowKeep(var, show)
@@ -161,6 +162,7 @@ local function ShowRole(var)
     local show = var ~= nil and not A.SetsPageOn()
     roleDrop:SetHidden(not show)
     setsBtn:SetHidden(not show)
+    wornBtn:SetHidden(not show or (var.sets ~= nil and #var.sets > 0))
     ShowKeep(var, show)
     local scroll = win:GetNamedChild("SideScroll")
     local side = win:GetNamedChild("Side")
@@ -240,7 +242,7 @@ end
 
 -- 2026.12.15.36: what the Gear sets page hides while it shows, and the way back
 function A.PageControls()
-    local out = { win:GetNamedChild("Heads"), list, nameBox, search, win:GetNamedChild("Footer"), roleDrop, keepDrop, setsBtn }
+    local out = { win:GetNamedChild("Heads"), list, nameBox, search, win:GetNamedChild("Footer"), roleDrop, keepDrop, setsBtn, wornBtn }
     for _, b in pairs(buttons) do out[#out + 1] = b end
     return out
 end
@@ -850,6 +852,24 @@ local function Build()
     setsBtn:SetDimensions(130, 30)
     setsBtn:SetAnchor(BOTTOMLEFT, win:GetNamedChild("Side"), BOTTOMLEFT, 8, -43)
     setsBtn:SetHidden(true)
+    -- 2026.12.18.20 (Albert: "add the button to the Variation screen too if they don't have sets
+    -- assigned"): makes the sets you have on (tagged with your role) and gives them to the variation
+    wornBtn = T().Button("FurysArmoryWindowVarWorn", win, "From what I wear", function()
+            local var = A.Var(picked)
+            if not var then return end
+            local list, made, found = A.SetsFromWorn()
+            if #list == 0 then A.Msg("None of the gear you have on belongs to a set.") return end
+            var.sets = list
+            A.Msg(zo_strformat("<<1>>: <<2>> gear set(s) from what you wear (<<3>> made new, <<4>> already saved).", var.name, #list, made, found))
+            A.LockSaved(true)
+            A.RefreshMarks()
+            A.RefreshSets()
+            ShowPicked()
+        end,
+        "Makes a gear set for every set you have on (skipping the ones already saved), tags new ones with the role you have picked now, and gives them to this variation as Set 1, Set 2 and so on. Shown while the variation has no gear sets.")
+    wornBtn:SetDimensions(160, 30)
+    wornBtn:SetAnchor(LEFT, setsBtn, RIGHT, 8, 0)
+    wornBtn:SetHidden(true)
 
     MakeHeads()
     MakeNameBox()

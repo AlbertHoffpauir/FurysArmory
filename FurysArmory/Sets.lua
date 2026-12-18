@@ -836,6 +836,14 @@ end
 -- one, a mythic is a set of its own). A saved set with the same slots and the same pieces is used;
 -- any other gets made, named after its game set. Pieces of no set are left out.
 -- Gives the list of set ids (most pieces first), how many were made and how many were found.
+-- 2026.12.18.20 (Albert: "assign the gear the role they are currently in"): the DPS, Heal or
+-- Tank tag of the group finder role you have picked now, for sets and groups From what I wear makes.
+local ROLE_TAG = { [LFG_ROLE_DPS] = "dps", [LFG_ROLE_HEAL] = "heal", [LFG_ROLE_TANK] = "tank" }
+function A.RoleTags()
+    local key = ROLE_TAG[GetSelectedLFGRole()]
+    return key and { [key] = true } or {}
+end
+
 function A.SetsFromWorn()
     local all = A.Sets()
     local bySet, order = {}, {}
@@ -889,7 +897,7 @@ function A.SetsFromWorn()
                 try = setName .. " " .. n
             end
             names[zo_strlower(try)] = true
-            all[have] = { id = have, name = try, kind = kind, slots = b.slots, gear = b.gear, at = os.time(), tags = {} }
+            all[have] = { id = have, name = try, kind = kind, slots = b.slots, gear = b.gear, at = os.time(), tags = A.RoleTags() }
             made = made + 1
         end
         list[#list + 1] = have
@@ -924,7 +932,7 @@ function A.GroupFromWorn()
         n = n + 1
         name = base .. " " .. n
     end
-    groups[id] = { id = id, name = name, list = list, at = os.time(), tags = {} }
+    groups[id] = { id = id, name = name, list = list, at = os.time(), tags = A.RoleTags() }
     A.Msg(zo_strformat("From what I wear: <<1>> new set(s), <<2>> already saved, all in the new group <<3>>.", made, found, name))
     return id
 end
