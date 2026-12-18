@@ -463,7 +463,7 @@ function A.HubSave(b, name)
     local c = A.Char()
     local id = c.nextId
     c.nextId = id + 1
-    c.vars[id] = { name = name, snap = b.snap, at = os.time(), hub = true }
+    c.vars[id] = { name = name, snap = b.snap, at = os.time(), hub = true, keep = "bag" }   -- 2026.12.18.15
     A.Msg("Saved " .. name .. " from ESO-Hub. Nothing on your character changes until you load it.")
     A.RefreshWindow()
     return id

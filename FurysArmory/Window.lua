@@ -416,7 +416,7 @@ local function SaveNew()
     end
     local id = c.nextId
     c.nextId = id + 1
-    c.vars[id] = { name = name, snap = A.Capture(), at = os.time() }
+    c.vars[id] = { name = name, snap = A.Capture(), at = os.time(), keep = "bag" }   -- 2026.12.18.15: Bag unless you pick Bank
     if A.LookOn() then c.vars[id].snap.look = A.LookCapture() end
     if A.QuickOn() then c.vars[id].snap.quick = A.QuickCapture() end
     c.current = id

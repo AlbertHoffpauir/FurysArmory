@@ -267,9 +267,17 @@ end
 -- variation says where its gear stays when you load another one: the bank (put back, the
 -- default) or your bag. Own variations keep it on the variation (var.keep = "bag"); shared
 -- builds per character (c.keepBag[id]), since each character keeps its own copies.
+-- 2026.12.18.15 (Albert: "Everything defaults to bag unless the user choses bank"): new variations
+-- are saved with keep = "bag"; a shared build made from now on carries bag = true, the default for
+-- every character that hasn't picked (c.keepBag[id] = true or false). Older ones keep their setting.
 function A.KeepBag(id)
     if id == nil then return false end
-    if A.IsSharedId(id) then return (A.Char().keepBag or {})[id] == true end
+    if A.IsSharedId(id) then
+        local pick = (A.Char().keepBag or {})[id]
+        if pick ~= nil then return pick end
+        local var = A.Var(id)
+        return var ~= nil and var.bag == true
+    end
     local var = A.Char().vars[id]
     return var ~= nil and var.keep == "bag"
 end
@@ -278,7 +286,9 @@ function A.SetKeepBag(id, on)
     if A.IsSharedId(id) then
         local c = A.Char()
         c.keepBag = c.keepBag or {}
-        c.keepBag[id] = on or nil
+        local var = A.Var(id)
+        local default = var ~= nil and var.bag == true
+        if on == default then c.keepBag[id] = nil else c.keepBag[id] = on == true end
         if not next(c.keepBag) then c.keepBag = nil end
         return
     end
@@ -299,8 +309,8 @@ local function InBagVariation(u, link)
     for _, var in pairs(c.vars) do
         if var.keep == "bag" and Has(var) then return true end
     end
-    for id in pairs(c.keepBag or {}) do
-        if Has(A.Var(id)) then return true end
+    for n in pairs(A.Shared().vars) do
+        if A.KeepBag("s" .. n) and Has(A.Var("s" .. n)) then return true end
     end
     return false
 end

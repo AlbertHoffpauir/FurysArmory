@@ -92,7 +92,7 @@ function A.ShareVar(id, done)
         "Share", function()
             local n = NewSharedId()
             A.Shared().vars[n] = { name = var.name, snap = A.ToShared(var.snap), at = os.time(), class = GetUnitClassId("player"),
-                                   who = GetUnitName("player"), fav = var.fav }
+                                   who = GetUnitName("player"), fav = var.fav, bag = var.keep == "bag" or nil }
             c.vars[id] = nil
             if c.current == id then c.current = "s" .. n end
             A.Msg(var.name .. " is shared with all your characters now.")
@@ -121,7 +121,8 @@ function A.UnshareVar(id, done)
         end
         local own = c.nextId
         c.nextId = own + 1
-        c.vars[own] = { name = var.name, snap = var.snap, at = var.at or os.time(), class = var.class, fav = var.fav }
+        c.vars[own] = { name = var.name, snap = var.snap, at = var.at or os.time(), class = var.class, fav = var.fav,
+                         keep = A.KeepBag(id) and "bag" or nil }
         A.Shared().vars[n] = nil
         if c.current == id then c.current = own end
         A.Msg(var.name .. " is in " .. Clean(GetUnitName("player")) .. "'s own list now.")
@@ -149,7 +150,7 @@ function A.SharedSaveNew(parentId, typed, done)
             if A.QuickOn() then snap.quick = A.QuickCapture() end
             local n = NewSharedId()
             A.Shared().vars[n] = { name = name, snap = A.ToShared(snap), at = os.time(), class = GetUnitClassId("player"),
-                                   who = GetUnitName("player"), parent = tonumber(topId:sub(2)) }
+                                   who = GetUnitName("player"), parent = tonumber(topId:sub(2)), bag = true }
             A.Char().current = "s" .. n
             A.Msg("Saved " .. name .. " under " .. top.name .. ".")
             if done then done("s" .. n) end
@@ -330,7 +331,7 @@ local function CopyAs()
         local show = A.NameTaken(name) and (name .. AS_TAG) or name
         local n = NewSharedId()
         sh.vars[n] = { name = show, snap = A.ToShared(snap), at = snap.at, class = classId,
-                       who = builds[name].char, fromAs = name }
+                       who = builds[name].char, fromAs = name, bag = true }
     end
     A.SV().asFrom = os.time()
     if FurysAccountSync and FurysAccountSync.RefreshWindow then FurysAccountSync.RefreshWindow() end

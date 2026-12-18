@@ -62,7 +62,7 @@ Keep your sets in the bank instead of your bag.
 - The side panel shows where each piece is: worn, bag, bank (with the number of copies), a chest you opened, or not found.
 - Side window at the bank: with Gear storage on, a small Fury's Armory window opens next to your bank or a storage chest. Pick a gear set, a group or a variation there and it goes on without leaving the bank. Store puts a set's pieces into the bank, from your bag and, after a warning, the ones you wear. It has its own tick if you don't want it.
 - Only the gear of the variation you left is ever put back. What doesn't fit stays where it is and is named.
-- Keep in: Bank or Bag, per variation, under the side panel. Bag keeps that variation's gear in your bag for fast swaps; Bank puts it back (the default).
+- Keep in: Bank or Bag, per variation, under the side panel. Bag keeps that variation's gear in your bag for fast swaps; Bank puts it back. New variations start at Bag.
 
 ## Gear sets (the Gear sets tab)
 Swap one set without making a new variation, for example when another tank in your trial wears the same sets as you.
