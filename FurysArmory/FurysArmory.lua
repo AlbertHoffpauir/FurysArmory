@@ -9,7 +9,7 @@
 
 FurysArmory = {
     name    = "FurysArmory",
-    version = "2026.12.17.24",
+    version = "2026.12.17.25",
 }
 local A = FurysArmory
 local sv
@@ -146,8 +146,8 @@ local function OnLoaded(_, name)
     A.Theme.Slash(Slash, "/furyarmory", "/farmory")
     A.InitSettings()
     A.Listen(A.IsOn())
-    -- 2026.12.17.24: a key in Controls > Keybindings > Fury's Armory
-    ZO_CreateStringId("SI_BINDING_NAME_FURYSARMORY_WINDOW", "Open/close Fury's Armory")
+    -- 2026.12.17.25: a key in Controls > Keybindings > Fury's Addons
+    ZO_CreateStringId("SI_BINDING_NAME_FURYSARMORY_WINDOW", "Armory - Open/close the window")
 end
 
 -- The key does what the Fury menu entry does: the window when the addon is on, else its settings.

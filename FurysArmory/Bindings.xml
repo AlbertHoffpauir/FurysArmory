@@ -1,6 +1,6 @@
 <Bindings>
     <Layer name="SI_KEYBINDINGS_LAYER_GENERAL">
-        <Category name="Fury's Armory">
+        <Category name="Fury's Addons">
             <Action name="FURYSARMORY_WINDOW">
                 <Down>FurysArmory.KeyOpen()</Down>
             </Action>
