@@ -51,7 +51,7 @@ function A.InitSettings()
     })
     local options = {
         { type = "description",
-          text = "More builds than the armory has slots. Your armory keeps your curse and mundus (your base); Fury's Armory keeps everything else as variations: skills and morphs, both bars, attributes, gear and champion bar. Load one with one click, using the game's free respec.\n\nAlpha: please report anything odd." },
+          text = "More builds than the armory has slots. Your armory keeps your curse and mundus (your base); Fury's Armory keeps everything else as variations: skills and morphs, both bars, attributes, gear and champion bar. Load one with one click, using the game's free respec." },
         { type = "button", name = "Start here", width = "half",
           func = function() A.StartHere() end,
           tooltip = "A short guide to get you started. Its first step turns Fury's Armory on." },
@@ -185,7 +185,7 @@ function A.InitSettings()
         StyleSwitch("armorySort", "Sort the armory builds",
             "Adds \"Sort:\" at the top right of the armory screen. Click it to list your builds in the game's order, by name, by first saved, last saved, last loaded or group role. Only the order of the list changes: build numbers and what each build holds stay the same. The game keeps no dates for builds, so the times start counting from the first save or load with this on. Keyboard mode only."),
         StyleSwitch("armoryNames", "Suggest build names",
-            "Adds \"Suggest a name\" to the armory's build settings window (where you rename a build and pick its icon). Click it to fill in a short name made from what the build holds: role (Tank, Heal or DPS), the classes its slotted skills come from (Arc, DK, NB, Sorc, Plar, Den, Necro), then up to three gear sets by their common nicknames. Example: Tank Arc/DK/NB Null/Spat/Slime. Parts are dropped to fit the game's name limit, and you can edit the name before closing. Keyboard mode only."),
+            "Adds \"Suggest a name\" to the armory's build settings window (where you rename a build and pick its icon). Click it to fill in the base's name: B and a number, the curse (Clean, Vamp or WW), then the mundus without \"The\". Example: B1 WW Thief. A build already named B1, B2 and so on keeps its number; otherwise it gets the lowest number not used yet. You can edit the name before closing. Keyboard mode only."),
         { type = "button", name = "Import from Quality of Life", width = "half",
           func = function() A.ImportStyle() end, disabled = function() return not A.IsOn() end,
           tooltip = "Copies Quality of Life's Armory style settings and saved looks (every character) into Fury's Armory, replacing what is here, and gives the looks to your variations that have none. Quality of Life has to be on in your AddOns list. Its own copy is never changed." },

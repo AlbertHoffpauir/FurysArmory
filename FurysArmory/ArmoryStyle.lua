@@ -730,160 +730,41 @@ end
 
 ------------------------------------------------------------------------------
 -- Name suggestions (the keyboard armory build settings dialog)
--- Made from what the build holds, in the short forms players use: its role (Tank, Heal, DPS),
--- the classes its slotted skills come from (Arc/DK/NB) and its main gear sets by their
--- nicknames (Null/Spat/Slime), cut down to fit the game's name limit.
+-- 2026.12.18.12 (Albert): armory slots hold bases in Fury's Armory, so the name says which base:
+-- "B1 WW Thief", "B2 Vamp Lady". B and a number, the curse (Clean, Vamp, WW), then the mundus
+-- without "The". A slot already named B<n> keeps its number; otherwise the lowest number no other
+-- slot uses.
 ------------------------------------------------------------------------------
-local ROLE_WORD = { [LFG_ROLE_TANK] = "Tank", [LFG_ROLE_HEAL] = "Heal", [LFG_ROLE_DPS] = "DPS" }
-local CLASS_SHORT = { [1] = "DK", [2] = "Sorc", [3] = "NB", [4] = "Den", [5] = "Necro", [6] = "Plar", [117] = "Arc" }
--- common nicknames by English set name (lower case, without "Perfected"); others use the fallback
-local SET_NICK = {
-    ["yolnahkriin"] = "Yol", ["claw of yolnahkriin"] = "Yol", ["pearlescent ward"] = "Pearl", ["lucent echoes"] = "Lucent",
-    ["pillager's profit"] = "Pillager", ["powerful assault"] = "PA", ["spell power cure"] = "SPC", ["saxhleel champion"] = "Sax",
-    ["roaring opportunist"] = "RO", ["pearls of ehlnofey"] = "Pearls", ["turning tide"] = "Tide", ["ozezan the inferno"] = "Oze",
-    ["kjalnar's nightmare"] = "Kjal", ["nazaray"] = "Naz", ["encratis's behemoth"] = "Encratis", ["symphony of blades"] = "Symph",
-    ["crimson oath's rive"] = "Crimson", ["drake's rush"] = "Drake", ["torug's pact"] = "Torug", ["ebon armory"] = "Ebon",
-    ["fortified brass"] = "Brass", ["lord warden"] = "LW", ["tremorscale"] = "Tremor", ["stonekeeper"] = "SK",
-    ["jorvuld's guidance"] = "Jorv", ["master architect"] = "MA", ["war machine"] = "WM", ["elemental catalyst"] = "Catalyst",
-    ["zen's redress"] = "Zen", ["roar of alkosh"] = "Alkosh", ["way of martial knowledge"] = "MK", ["sunderflame"] = "Sunder",
-    ["crushing wall"] = "Wall", ["pillar of nirn"] = "Pillar", ["arms of relequen"] = "Rele", ["kinras's wrath"] = "Kinras",
-    ["ansuul's torment"] = "Ansuul", ["tzogvin's warband"] = "Tzog", ["coral riptide"] = "Coral", ["deadly strike"] = "Deadly",
-    ["slimecraw"] = "Slime", ["velothi ur-mage's amulet"] = "Velothi", ["oakensoul ring"] = "Oak", ["order's wrath"] = "Order",
-    ["bahsei's mania"] = "Bahsei", ["mother's sorrow"] = "MS", ["siroria's boon"] = "Siro", ["whorl of the depths"] = "Whorl",
-    ["aegis caller"] = "Aegis", ["archdruid devyric"] = "Devyric", ["bog raider"] = "Bog", ["nunatak"] = "Nuna",
-    ["spaulder of ruin"] = "Spaulder", ["harpooner's wading kilt"] = "Kilt", ["maligalig's maelstrom"] = "Mali",
-    ["tarnished nightmare"] = "Tarnished", ["hrothgar's chill"] = "Hroth", ["baron thirsk"] = "Thirsk", ["mora scribe's thesis"] = "Thesis",
-    ["crest of cyrodiil"] = "Crest", ["thunderous volley"] = "Volley", ["hexos' ward"] = "Hexos", ["mechanical acuity"] = "Acuity",
-    ["sul-xan's torment"] = "Sul-Xan", ["perfect arms of relequen"] = "Rele", ["the morag tong"] = "Morag", ["vicious death"] = "Vicious",
-    ["leviathan"] = "Levi", ["medusa"] = "Medusa", ["false god's devotion"] = "FGD", ["alessian order"] = "Alessian",
-    ["hollowfang thirst"] = "Hollow", ["grand rejuvenation"] = "Rejuv", ["worm's raiment"] = "Worm", ["vestment of olorime"] = "Olorime",
-    ["olorime"] = "Olorime", ["sentinel of rkugamz"] = "Rkug", ["troll king"] = "Troll", ["bloodspawn"] = "Bloodspawn",
-    ["engine guardian"] = "Engine", ["earthgore"] = "Earthgore", ["the troll king"] = "Troll", ["spectre's eye"] = "Spectre",
-}
-local SMALL_WORDS = { ["of"] = true, ["the"] = true, ["a"] = true, ["an"] = true, ["and"] = true, ["to"] = true }
-local GEAR_SLOTS = {
-    EQUIP_SLOT_HEAD, EQUIP_SLOT_SHOULDERS, EQUIP_SLOT_CHEST, EQUIP_SLOT_HAND, EQUIP_SLOT_WAIST,
-    EQUIP_SLOT_LEGS, EQUIP_SLOT_FEET, EQUIP_SLOT_NECK, EQUIP_SLOT_RING1, EQUIP_SLOT_RING2,
-    EQUIP_SLOT_MAIN_HAND, EQUIP_SLOT_OFF_HAND, EQUIP_SLOT_BACKUP_MAIN, EQUIP_SLOT_BACKUP_OFF,
-}
+local CURSE_SHORT = { [CURSE_TYPE_VAMPIRE] = "Vamp", [CURSE_TYPE_WEREWOLF] = "WW" }
 local nameLink
 
--- a set's nickname: from the table, else its first real word ("Spattering ..." -> "Spat")
-local function SetNick(name)
-    name = zo_strformat("<<1>>", name or "")
-    local key = zo_strlower(name)
-    if string.sub(key, 1, 10) == "perfected " then
-        key = string.sub(key, 11)
-        name = string.sub(name, 11)
-    end
-    if SET_NICK[key] then return SET_NICK[key] end
-    for found in string.gmatch(name, "[^%s]+") do
-        if not SMALL_WORDS[zo_strlower(found)] then
-            local word = string.gsub(found, "'s$", "")
-            word = string.gsub(word, "'$", "")
-            if string.len(word) > 6 then word = string.sub(word, 1, 4) end
-            return word
+local function BaseNumber(buildIndex)
+    local own = tonumber(string.match((GetArmoryBuildName(buildIndex) or "") .. " ", "^B(%d+) "))
+    if own then return own end
+    local used = {}
+    for b = 1, GetNumUnlockedArmoryBuilds() do
+        if b ~= buildIndex then
+            local n = tonumber(string.match((GetArmoryBuildName(b) or "") .. " ", "^B(%d+) "))
+            if n then used[n] = true end
         end
     end
-    return ""
-end
-
-local function ClassShort(classId)
-    if CLASS_SHORT[classId] then return CLASS_SHORT[classId] end
-    -- a class added after this was written: the first letters of its name
-    local name = zo_strformat("<<1>>", GetClassName(GENDER_MALE, classId))
-    if name == "" then return nil end
-    return string.sub(name, 1, 4)
-end
-
-local function BuildRole(buildIndex)
-    local role = Times(buildIndex).role
-    local look = Store()[buildIndex]
-    if not role and look then role = look.role end
-    if role and ROLE_WORD[role] then return ROLE_WORD[role] end
-    -- nothing saved: most points in health reads as a tank
-    local health = GetArmoryBuildAttributeSpentPoints(buildIndex, ATTRIBUTE_HEALTH)
-    local magicka = GetArmoryBuildAttributeSpentPoints(buildIndex, ATTRIBUTE_MAGICKA)
-    local stamina = GetArmoryBuildAttributeSpentPoints(buildIndex, ATTRIBUTE_STAMINA)
-    if health > 0 and health >= magicka and health >= stamina then return "Tank" end
-    if magicka + stamina > 0 then return "DPS" end
-    return nil
-end
-
--- the classes of the build's slotted class skills, most used first
-local function BuildClasses(buildIndex)
-    local counts, order = {}, {}
-    for _, bar in ipairs({ HOTBAR_CATEGORY_PRIMARY, HOTBAR_CATEGORY_BACKUP }) do
-        for slot = ACTION_BAR_FIRST_NORMAL_SLOT_INDEX + 1, ACTION_BAR_ULTIMATE_SLOT_INDEX + 1 do
-            local abilityId = GetArmoryBuildSlotBoundId(buildIndex, slot, bar)
-            if abilityId and abilityId ~= 0 then
-                local skillType, lineIndex = GetSpecificSkillAbilityKeysByAbilityId(abilityId)
-                if skillType == SKILL_TYPE_CLASS and lineIndex then
-                    local short = ClassShort(GetSkillLineClassId(skillType, lineIndex))
-                    if short then
-                        if not counts[short] then order[#order + 1] = short end
-                        counts[short] = (counts[short] or 0) + 1
-                    end
-                end
-            end
-        end
-    end
-    table.sort(order, function(a, b) return counts[a] > counts[b] end)
-    return order
-end
-
--- the build's gear sets, most pieces first (two pieces or more, or a mythic)
-local function BuildSets(buildIndex)
-    local counts, order, mythic = {}, {}, {}
-    for _, slot in ipairs(GEAR_SLOTS) do
-        local state, bagId, slotIndex = GetArmoryBuildEquipSlotInfo(buildIndex, slot)
-        if state == ARMORY_BUILD_EQUIP_SLOT_STATE_VALID then
-            local link = GetItemLink(bagId, slotIndex)
-            local hasSet, setName = GetItemLinkSetInfo(link)
-            if hasSet and setName and setName ~= "" then
-                if not counts[setName] then order[#order + 1] = setName end
-                counts[setName] = (counts[setName] or 0) + 1
-                if GetItemLinkDisplayQuality(link) == ITEM_DISPLAY_QUALITY_MYTHIC_OVERRIDE then mythic[setName] = true end
-            end
-        end
-    end
-    local sets = {}
-    for _, name in ipairs(order) do
-        if counts[name] >= 2 or mythic[name] then sets[#sets + 1] = name end
-    end
-    table.sort(sets, function(a, b) return counts[a] > counts[b] end)
-    return sets
-end
-
-local function Join(role, classes, sets)
-    local parts = {}
-    if role then parts[#parts + 1] = role end
-    if #classes > 0 then parts[#parts + 1] = table.concat(classes, "/") end
-    if #sets > 0 then parts[#parts + 1] = table.concat(sets, "/") end
-    return table.concat(parts, " ")
+    local n = 1
+    while used[n] do n = n + 1 end
+    return n
 end
 
 function A.SuggestBuildName(buildIndex)
     local limit = MAX_ARMORY_BUILD_NAME_LENGTH or 20
-    local role = BuildRole(buildIndex)
-    local classes, sets = {}, {}
-    for i, short in ipairs(BuildClasses(buildIndex)) do
-        if i <= 3 then classes[#classes + 1] = short end
+    local parts = { "B" .. BaseNumber(buildIndex), CURSE_SHORT[GetArmoryBuildCurseType(buildIndex)] or "Clean" }
+    local stones = {}
+    for _, stone in ipairs({ GetArmoryBuildPrimaryMundusStone(buildIndex), GetArmoryBuildSecondaryMundusStone(buildIndex) }) do
+        if stone and stone ~= MUNDUS_STONE_INVALID then
+            local name = string.gsub(A.StoneName(stone), "^[Tt]he ", "")
+            stones[#stones + 1] = name
+        end
     end
-    for _, name in ipairs(BuildSets(buildIndex)) do
-        local nick = SetNick(name)
-        if nick ~= "" and #sets < 3 then sets[#sets + 1] = nick end
-    end
-    -- drop the least important parts until it fits: last set first, then the last class
-    local text = Join(role, classes, sets)
-    while ZoUTF8StringLength(text) > limit and #sets > 0 do
-        table.remove(sets)
-        text = Join(role, classes, sets)
-    end
-    while ZoUTF8StringLength(text) > limit and #classes > 1 do
-        table.remove(classes)
-        text = Join(role, classes, sets)
-    end
+    if #stones > 0 then parts[#parts + 1] = table.concat(stones, "/") end
+    local text = table.concat(parts, " ")
     if ZoUTF8StringLength(text) > limit then text = string.sub(text, 1, limit) end
     return text
 end
