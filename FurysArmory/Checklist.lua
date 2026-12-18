@@ -113,6 +113,8 @@ local function Evaluate(target, live)
     local mundusOk = free or #(target.mundus or {}) == 0 or A.MundusText(live.mundus) == stones
     local baseOk = (curseOk and mundusOk) or skip.base == true
     st.baseOk = baseOk
+    -- 2026.12.18.13: Clean base, no Clean slot, mundus wrong: a cursed slot with the mundus, then cure
+    local mundusSlot = not free and not slot and not mundusOk and not baseOk and A.ArmoryMundusSlotFor(target) or nil
 
     -- armory: the first two slots are free, so the base lives there when it can
     if free then
@@ -130,12 +132,17 @@ local function Evaluate(target, live)
         local extra = A.ArmoryExtrasText(slot)
         st.armory = { state = "todo", how = zo_strformat("Load armory build <<1>> (slot <<2>>) at an armory station or your armory assistant. It sets curse and mundus in one go.", slot.name, slot.slot)
             .. (extra and (" " .. extra) or " It also gives your champion points back unspent, so this variation gets its stars for free.") }
+    elseif mundusSlot then
+        st.armorySlot = mundusSlot.slot
+        st.armory = { state = "todo", how = zo_strformat("Load armory build <<1>> (slot <<2>>) at an armory station or your armory assistant for its mundus. The free Crown Store cure then takes the curse off.", mundusSlot.name, mundusSlot.slot) }
     else
         st.armory = { state = "skip", how = "None of your armory builds holds this base. Bases shows which one to save it in; for now, curse and mundus below." }
     end
 
     -- curse: getting one from the armory is far easier than getting bitten again
-    if curseOk then
+    if mundusSlot then
+        st.curse = { state = "todo", how = "Clean: after the armory build, the Crown Store's Vampire/Werewolf Cure (free)." }
+    elseif curseOk then
         st.curse = { state = "done", how = "You are " .. A.CurseName(live.curse) .. "." }
         -- 2026.12.17.21 (Albert: it "did finish the rest of the work with the store open"): the
         -- load waits for the Crown Store to close, and says so
@@ -163,7 +170,7 @@ local function Evaluate(target, live)
         st.mundus = { state = "skip", how = "Saved with no mundus." }
     elseif mundusOk then
         st.mundus = { state = "done", how = "You have " .. stones .. "." }
-    elseif slot then
+    elseif slot or mundusSlot then
         st.mundus = { state = "todo", how = stones .. ": comes with the armory build." }
     else
         st.mundus = { state = "todo", how = "Visit the " .. stones .. " mundus stone" .. (#target.mundus > 1 and "s" or "") .. ". Most guild halls have mundus stones." }

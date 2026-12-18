@@ -273,6 +273,16 @@ function A.ArmorySlotFor(snap)
     end
 end
 
+-- 2026.12.18.13 (Albert: "always prefer the mundus if both bases are cursed and the build needs a
+-- clean build"): for a Clean base with no Clean slot, the armory slot with the same mundus. Loading
+-- it sets the mundus; the free Crown Store cure then takes the curse off.
+function A.ArmoryMundusSlotFor(snap)
+    if snap.curse ~= CURSE_TYPE_NONE or #(snap.mundus or {}) == 0 then return nil end
+    for _, b in ipairs(A.ArmoryBases()) do
+        if A.MundusText(b.mundus) == A.MundusText(snap.mundus) then return b end
+    end
+end
+
 -- One line on what buying them takes: free from unspent points, or a cost.
 function A.StarsAdvice(need)
     if #need.stars == 0 then return nil end
