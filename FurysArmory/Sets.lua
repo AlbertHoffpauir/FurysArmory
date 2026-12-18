@@ -897,6 +897,38 @@ function A.SetsFromWorn()
     return list, made, found
 end
 
+-- 2026.12.18.19 (Albert: "a button to create sets from worn gear and make a group with all the
+-- sets ... I don't want people to miss it"): the sets you have on, made where missing, as one
+-- group. A group with the same sets in the same order is used again. Returns its id, or nil.
+function A.GroupFromWorn()
+    local list, made, found = A.SetsFromWorn()
+    if #list == 0 then
+        A.Msg("No set pieces on you: nothing to make.")
+        return nil
+    end
+    local groups = A.Groups()
+    local key = table.concat(list, ",")
+    for id, group in pairs(groups) do
+        if table.concat(group.list or {}, ",") == key then
+            A.Msg(zo_strformat("From what I wear: <<1>> new set(s), <<2>> already saved. The group <<3>> already holds them.", made, found, group.name))
+            return id
+        end
+    end
+    local id = A.NewGroupId()
+    local base = A.GroupAutoName(list)
+    if base == "" then base = zo_strformat("Group <<1>>", id) end
+    local taken = {}
+    for _, group in pairs(groups) do taken[zo_strlower(group.name)] = true end
+    local name, n = base, 1
+    while taken[zo_strlower(name)] do
+        n = n + 1
+        name = base .. " " .. n
+    end
+    groups[id] = { id = id, name = name, list = list, at = os.time(), tags = {} }
+    A.Msg(zo_strformat("From what I wear: <<1>> new set(s), <<2>> already saved, all in the new group <<3>>.", made, found, name))
+    return id
+end
+
 -- The side panel's text for a group.
 function A.GroupText(group)
     local all = A.Sets()

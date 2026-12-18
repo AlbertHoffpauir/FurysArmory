@@ -323,6 +323,17 @@ local function Delete()
     end, nil, "danger")
 end
 
+local ShowPage   -- below
+
+local function FromWorn()
+    local id = A.GroupFromWorn()
+    if not id then return end
+    ShowPage("groups")
+    A.GroupSaved(id)
+    A.LockSaved(true)
+    A.RefreshMarks()
+end
+
 local BUTTONS = {
     { key = "Wear", text = "Wear", kind = "main", fn = WearPicked,
       tip = "Puts the picked set's pieces on (a group: every set of it, in one go) and leaves the rest of what you have on alone. A set check runs first, before anything moves. With Gear storage on, pieces come out of your open bank and the ones they replace go back in." },
@@ -336,10 +347,12 @@ local BUTTONS = {
       tip = "Changes the picked set (name, tags, pieces) or the picked group (name, tags, sets)." },
     { key = "Delete", text = "Delete", kind = "danger", fn = Delete,
       tip = "Deletes the picked set or group. Pieces stay where they are, and deleting a group leaves its sets." },
+    { key = "Worn", text = "From what I wear", w = 160, fn = FromWorn,
+      tip = "Makes a gear set for every set you have on (skipping the ones already saved) and puts them all in one group, ready to wear on any character." },
 }
 
 -- which = "vars", "sets" or "groups"
-local function ShowPage(which)
+function ShowPage(which)
     local sets = which ~= "vars"
     onSets = sets
     if sets then mode = which end
@@ -443,7 +456,7 @@ function A.BuildSetsPage(window)
     local prev
     for _, def in ipairs(BUTTONS) do
         local b = T().Button("FurysArmoryWindowSetsBtn" .. def.key, page, def.text, def.fn, def.tip, def.kind)
-        b:SetDimensions(124, 30)
+        b:SetDimensions(def.w or 104, 30)
         if prev then
             b:SetAnchor(LEFT, prev, RIGHT, 8, 0)
         else
