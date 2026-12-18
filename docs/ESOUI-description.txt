@@ -3,6 +3,7 @@ This addon's code was written with the assistance of an AI coding assistant (Cla
 [B]Requires:[/B] LibAddonMenu-2.0, LibFury (2026.12.15.01 or newer) and LibAsync (LibFury needs it). In Minion, search for each name.
 
 [SIZE="4"]Fury's Armory (alpha)[/SIZE]
+[CENTER][SIZE="1"][COLOR="#B4B0D8"]FURY'S ADDONS[/COLOR]   [URL="https://www.esoui.com/downloads/info5106.html"]Account Sync[/URL]   |   [COLOR="#A08CFF"][B]Armory[/B][/COLOR]   |   [URL="https://www.esoui.com/downloads/info5078.html"]Character Tracker[/URL]   |   [URL="https://www.esoui.com/downloads/info5131.html"]Command Center[/URL]   |   [URL="https://www.esoui.com/downloads/info5063.html"]Guild Toolset[/URL]   |   [URL="https://www.esoui.com/downloads/info5099.html"]Inventory Ledger[/URL]   |   [URL="https://www.esoui.com/downloads/info5115.html"]Quality of Life[/URL]   |   [URL="https://www.esoui.com/downloads/info5134-FurysTankTools.html"]Tank Tools[/URL][/SIZE][/CENTER]
 
 More builds than the armory has slots. Your armory keeps only what nothing else can change: your curse and your mundus (your "base"). Fury's Armory keeps everything else as variations: skills and morphs, all your bars (werewolf bar too), attributes, gear and the champion bar. Pick one and a checklist walks you through the load, using the game's own free respec.
 
@@ -17,8 +18,10 @@ And no champion point respec fees*: save your bases with no champion points spen
 [*]Save as many variations as you like. Each one remembers the base it was made on.
 [*]Pick a variation and a load checklist opens: Armory, Curse, Mundus, Champion points, Skills and bars, Gear, Attributes. Steps that are already right tick themselves. The next step is lit up with what to do, and waits count down where the game makes you wait.
 [*]Same base: the load starts at once. Other base: load its armory build (or follow the curse and mundus steps), and the rest starts by itself as soon as the base is right.
-[*]Skills you already bought stay bought. If a variation only uses skills, morphs and passive ranks you have, the swap is bars only: no respec, instant. Handy for swaps between trial pulls.
+[*]If a variation only uses skills, morphs and passive ranks you have, the swap is bars only: no respec, instant. Handy for swaps between trial pulls. When a respec is needed, you get exactly the variation's skills, and the checklist says when a variation needs more skill points than you have.
 [*]The game allows one respec every few seconds, and loading an armory build counts as one. Fury's Armory waits that out by itself.
+[*]Attributes: when a variation only adds your unspent points, they are spent with no respec and no wait.
+[*]Skip: each checklist step (except Skills) has a Skip button, to load the rest as it is.
 [/LIST]
 
 [B]Bases[/B]
@@ -43,6 +46,11 @@ One click on [B]From armory[/B] turns every armory build you have into a variati
 [*]Undo puts back what you had before the last load.
 [*]Back up armory: a written copy of every armory build; your first copy is always kept. Copy it as text you can paste into a spreadsheet.
 [*]Gear comes from your bag, or from your bank with Gear storage (below).
+[*]Favorites: click the star at the front of a row. Favorites show in gold and sort first.
+[*]Auto load the base (setting, off): open the armory and the base the checklist needs loads by itself. Summon my armory assistant (setting, off) calls yours when a load waits on the armory; there is a button for it on the checklist too.
+[*]Vampire or werewolf cure: when a variation needs Clean and no armory build holds it, the checklist opens the Crown Store at the cure. You buy it yourself; addons never buy anything.
+[*]Base check: the checklist says when an armory base holds more than a curse and mundus (skills, champion points, attributes or gear) and what to take off.
+[*]Coming from Fury's Account Sync? Its saved builds come over by themselves the first time, as shared builds (bars, champion bar, quickslots, gear by description; attributes aren't in them). Settings > Account Sync builds > Import from Account Sync runs it again.
 [/LIST]
 
 [B]Gear storage (optional, off until you turn it on)[/B]
@@ -60,6 +68,7 @@ Keep your sets in the bank instead of your bag.
 [*]The side panel shows where each piece is: worn, bag, bank (with the number of copies), a chest you opened, or not found.
 [*]Side window at the bank: with Gear storage on, a small Fury's Armory window opens next to your bank or a storage chest. Pick a gear set, a group or a variation there and it goes on without leaving the bank. Store puts a set's pieces into the bank, from your bag and, after a warning, the ones you wear. It has its own tick if you don't want it.
 [*]Only the gear of the variation you left is ever put back. What doesn't fit stays where it is and is named.
+[*]Keep in: Bank or Bag, per variation, under the side panel. Bag keeps that variation's gear in your bag for fast swaps; Bank puts it back (the default).
 [/LIST]
 
 [B]Gear sets (the Gear sets tab)[/B]
@@ -80,7 +89,7 @@ Swap one set without making a new variation, for example when another tank in yo
 [B]Shared builds[/B]
 One build for all your characters, on every account on this PC. Pick a variation and press Share: it moves to "Shared with all characters" at the top of the list. There is one build, no copies.
 [LIST]
-[*]A shared build goes on whatever base you are on. Its gear is found by description, so each character uses its own copies.
+[*]A shared build loads on the base it was made on (shown in the list and on the checklist). One saved with no curse goes on any base. Its gear is found by description, so each character uses its own copies.
 [*]Change it on another character and press Save new: it saves as a variation of it ("Build 1 - Sorcerer"), listed under it, and is its own build from then on.
 [*]Update on a shared build asks first, because every character gets the change.
 [*]Made on another class? Before it loads, a pop-up says which class skills are left off and which gear was found. A build with more lines of other classes than your character may use lets you pick which of its lines come along.
@@ -99,6 +108,16 @@ The ESO-Hub button at the top of the window:
 [/LIST]
 The ESO-Hub string format: thanks to Caro's Skill Point Saver (Irniben) and Combat Metrics (Solinur), where I learned it. Fury's Armory's code is its own.
 
+[B]Armory style (optional, off until you turn it on)[/B]
+For the game's own armory builds. This used to be in Fury's Quality of Life; it moved here in 2026.12.16.10.
+[LIST]
+[*]Your look goes with each variation (Look, above), not with the armory build: an armory base holds no skills, so it can't keep skill styles. Loading an armory build leaves your look as it is.
+[*]On the armory screen, each with its own switch: "Current build" (the build you have on now, or UNK), a lock so a build can't be saved over by accident, a sort order, and "Suggest a name".
+[*]Coming from Quality of Life? The first time Fury's Armory is on, your Armory style settings come over by themselves, each saved armory look goes to the variations on that armory build, and Quality of Life's copy steps aside. Quality of Life's own copy is never changed. Settings > Armory style > Import from Quality of Life runs it again.
+[*]/farmory armorycheck says why a build does or doesn't count as the one you have on.
+[/LIST]
+Idea from [URL="https://www.esoui.com/downloads/info3949-ArmoryStyleManagerforUpdate44.html"]Armory Style Manager[/URL] by @CyberOnEso, @Dekakaruk and loosej. Fury's Armory's code is its own.
+
 [B]Start[/B]
 It starts turned off. Settings > Addons > Fury's Armory > Start here opens a short guide; its first step turns Fury's Armory on. /farmory opens the window.
 
@@ -110,6 +129,18 @@ Fury's Armory is not based on Wizard's Wardrobe or LarvalTear. I used Wizard's W
 Once ZOS made most build changes free, I had the idea: keep a few base builds in the game's Armory and save unlimited variations on top. Maybe someone thought of it first, but I didn't get it from anywhere else.
 
 Both are great addons. If you need more than Fury's Armory offers, start there. If you want a simple, step-by-step way to save unlimited builds, this is it.
+
+[B]More from Fury[/B]
+[LIST]
+[*][URL="https://www.esoui.com/downloads/info5106.html"][B]Fury's Account Sync[/B][/URL]: make your other accounts on this PC match your main one: settings, keybinds, addon settings and builds.
+[*][URL="https://www.esoui.com/downloads/info5078.html"][B]Fury's Character Tracker[/B][/URL]: every character on one board: skill lines, crafting, research, daily writs, wallet and gear.
+[*][URL="https://www.esoui.com/downloads/info5131.html"][B]Fury's Command Center[/B][/URL]: a small strip of live counts from all your Fury addons (applications, bank alerts, writs, bag space and more), and one window with a card for each.
+[*][URL="https://www.esoui.com/downloads/info5063.html"][B]Fury's Guild Toolset[/B][/URL]: an officer's toolkit: bank alerts, member and inactivity reports, trader week totals, raffles, event sign-ups and recruiting.
+[*][URL="https://www.esoui.com/downloads/info5099.html"][B]Fury's Inventory Ledger[/B][/URL]: every item you own in one list, across all your characters, the bank and your houses, with export to Excel.
+[*][URL="https://www.esoui.com/downloads/info5115.html"][B]Fury's Quality of Life[/B][/URL]: small comforts for everyday play: Select all when you deconstruct, a fishing bite alert with the right bait, a queue alert and a lock for everything you wear.
+[*][URL="https://www.esoui.com/downloads/info5134-FurysTankTools.html"][B]Fury's Tank Tools[/B][/URL]: for tanks: a warning when your target isn't taunted, a taunt list with timers, a meter, a page with your mitigation against the caps, and a full breakdown of every fight you can save.
+[/LIST]
+All free here on ESOUI and in Minion.
 
 [B]License[/B]
 PolyForm Noncommercial 1.0.0. Source: github.com/AlbertHoffpauir/FurysArmory

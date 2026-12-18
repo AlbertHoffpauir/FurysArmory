@@ -1,3 +1,45 @@
+2026.12.17.23 (alpha 1)
+- New: favorites. Click the star at the front of a variations row: a favorite shows a gold star and name and sorts first in its group. Shared builds can be favorites too.
+- New: Auto load the base (setting, off). Open the armory and the base the checklist needs loads by itself, and the game's "restored" pop-up closes.
+- New: Summon my armory assistant (setting, off) and a button on the checklist's Armory row, when a load waits on the armory.
+- New: Skip buttons on the checklist (Armory, Champion, Gear, Attributes, Role) to load the rest as it is. Skills can't be skipped.
+- Shared builds load on the base they were made on (shown in the list, dimmed when you are on another base). One saved with no curse still goes on any base.
+- New: vampire or werewolf cure. When a variation needs Clean and no armory build holds it, the checklist opens the Crown Store at "Vampire/Werewolf Cure" with a button to open it again. You buy it yourself. The checklist comes back when the store closes and waits until you close the store.
+- New: base check. The checklist says when an armory base holds more than a curse and mundus (skill points, champion points, attributes or gear) and what to take off before you save it again.
+- New: skill point check. The Skills row says when a variation needs more skill points than you have in all.
+- A skill respec now gives you exactly the variation's skills. Only a partial variation (bar skills only, made from an armory build) buys your other skills back, and says which didn't fit.
+- If the skills still don't match at the end of a load, the skills step runs once more, and anything still different is named.
+- Faster loads: gear goes on one piece per frame, waits follow the game's answers instead of fixed pauses, attributes that only add unspent points are spent with no respec, and the respec wait is 7 seconds (was 10), with the respec started just before the wait ends.
+- The checklist window is wider, its rows fit their text, and its buttons no longer cover the titles.
+- New: Account Sync builds come over. The first time Fury's Armory is on, Fury's Account Sync's saved builds are brought over once as shared builds (bars, champion bar, quickslots, gear by description; attributes aren't saved in them, so that step says so). Settings > Account Sync builds > Import from Account Sync runs it again. Account Sync's own copy is never changed.
+- Pop-ups that only tell you something have one button ("Got it"). Needs LibFury 2026.12.17.06 for that; older LibFury shows a Cancel button next to it.
+
+2026.12.16.16 (alpha 1)
+- New: before a load, a champion point check tree by tree. When a tree is short because its points sit on stars this variation doesn't use, the checklist waits and says to load your base at the armory (free) to get them back, then the load starts by itself. Load the rest now still loads at once and names what doesn't fit. When even all your points aren't enough, it says so.
+- Shared builds: the checklist shows the base a build was made on as the recommended base (any base still works).
+
+2026.12.16.15 (alpha 1)
+- New: "Keep in: Bank / Bag" under the side panel of a picked variation (with Gear storage and put back on). Bag keeps the variation's gear in your bag when you load another variation, for fast swaps; Bank puts it back (the default). A piece another Bag variation also uses stays in your bag.
+
+2026.12.16.14 (alpha 1)
+- Looks now go with your variations, not the game's armory builds. An armory base holds no skills, so it could not keep skill styles. Once per character, every variation without a look of its own gets the saved look of its armory build (the build it was made from, or the one holding its curse and mundus): collectibles, title, outfit, skill styles for the skills it has, and its group finder role if it had none. Look per variation is turned on.
+- Loading an armory build no longer changes your look. Armory style keeps Current build, the lock, Sort and Suggest a name; the saved-look switches and icons are gone. The old armory looks stay in the saved file.
+
+2026.12.16.13 (alpha 1)
+- Fix: pressing Got it on the Import from Quality of Life pop-up showed an error.
+- Fix: the automatic Armory style import could run before Quality of Life was ready at login and bring over nothing. It now waits until login has finished, and Quality of Life loads before Fury's Armory.
+
+2026.12.16.12 (alpha 1)
+- Fix: the Armory style import from Quality of Life brought over nothing (it couldn't list Quality of Life's settings), so the armory screen showed no Current build, lock, sort or saved looks. It now runs by itself at the next login.
+
+2026.12.16.11 (alpha 1)
+- Fix: champion points came up short when a build loaded after its points were cleared. The path to a star could go through stars the build doesn't use, and the points spent there were missing at the end of the tree. Paths now go through the build's own stars.
+
+2026.12.16.10 (alpha 1)
+- New: Armory style, moved here from Fury's Quality of Life (same switches, same code). Saving an armory build also saves your look, and loading it puts the look back. On the armory screen: Current build, the saved look, a lock, a sort order and Suggest a name. Off until you turn it on (Fury's Armory settings > Armory style).
+- The first time Fury's Armory is on, your Quality of Life Armory style settings and saved looks (every character) come over by themselves, with a pop-up saying what came over. Quality of Life's copy is never changed; Import from Quality of Life runs it again.
+- /farmory styles and /farmory armorycheck (were /fqol styles and /fqol armorycheck).
+
 2026.12.16.09 (alpha 1)
 - New: Unshare. With a shared build picked, the Share button reads Unshare: it moves the build into the list of the character you are on (asks first). Your other characters stop seeing it; variations saved under it stay shared.
 
