@@ -228,7 +228,8 @@ function A.ArmoryToVariations()
             if found then name = name .. " (armory)" end
             local id = c.nextId
             c.nextId = id + 1
-            c.vars[id] = { name = name, snap = snap, at = os.time(), fromArmory = true }
+            -- 2026.12.18.14 (Albert): gear of a variation made from the armory is kept in the bag
+            c.vars[id] = { name = name, snap = snap, at = os.time(), fromArmory = true, keep = "bag" }
             made = made + 1
         end
         if blank then blankDone = true end
