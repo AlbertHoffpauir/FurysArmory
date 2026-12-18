@@ -345,6 +345,20 @@ function A.PieceText(link)
     return info.name
 end
 
+-- 2026.12.18.22 (Albert: "show when I mouse over it ... I don't know which is which"): each piece
+-- of a set as "Chest: Slimecraw Jerkin (Medium), Divines", for the Gear sets tab's hover tip.
+local WEIGHT_WORD = { [ARMORTYPE_LIGHT] = "Light", [ARMORTYPE_MEDIUM] = "Medium", [ARMORTYPE_HEAVY] = "Heavy" }
+function A.SetPieceLines(set)
+    local lines = {}
+    for _, g in ipairs(set and set.gear or {}) do
+        local info = A.PieceInfo(g.link)
+        local weight = WEIGHT_WORD[GetItemLinkArmorType(g.link)]
+        lines[#lines + 1] = A.SlotName(g.e) .. ": " .. info.name .. (weight and (" (" .. weight .. ")") or "")
+            .. (info.trait ~= "" and (", " .. info.trait) or "")
+    end
+    return lines
+end
+
 local RANK = { worn = 5, bag = 4, open = 3, bank = 2, chest = 1 }
 
 -- Every piece of gear you own that this character can reach or see: what you wear, your bag, and

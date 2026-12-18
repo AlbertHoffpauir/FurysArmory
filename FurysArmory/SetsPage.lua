@@ -216,6 +216,7 @@ function A.SetRowEnter(row)
     else
         lines[#lines + 1] = "Type: " .. data.locText
         lines[#lines + 1] = zo_strformat("Pieces: <<1>>", data.pieces)
+        for _, line in ipairs(A.SetPieceLines(A.Sets()[data.id])) do lines[#lines + 1] = "   " .. line end
     end
     lines[#lines + 1] = "Tags: " .. A.TagText(data)
     if data.on then lines[#lines + 1] = "All of it is on now." end
