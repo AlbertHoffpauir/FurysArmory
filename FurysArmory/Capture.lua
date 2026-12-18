@@ -708,7 +708,9 @@ function A.Changes(old, new)
     elseif CpSpentKey(old) ~= CpSpentKey(new) then
         Add("Champion points changed")
     end
-    if not A.GearMatch(old, new) then
+    -- 2026.12.18.10 (Albert: Update said "already matches" with a helmet and ring the variation
+    -- didn't have): compared both ways, so a piece worn now in a slot the old copy left empty counts
+    if not A.GearMatch(old, new) or not A.GearMatch(new, old) then
         local worn, parts = {}, {}
         for _, g in ipairs(old.gear or {}) do worn[g.e] = g.u end
         for _, g in ipairs(new.gear or {}) do

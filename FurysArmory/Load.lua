@@ -1163,9 +1163,20 @@ local function DropStale()
     end
 end
 
+-- The gear you have on now: { { e, u, link } } (2026.12.18.07).
+function A.WornGear()
+    local out = {}
+    for _, slot in ipairs(A.GEAR) do
+        local link = GetItemLink(BAG_WORN, slot)
+        if link ~= "" then out[#out + 1] = { e = slot, u = Id64ToString(GetItemUniqueId(BAG_WORN, slot)), link = link } end
+    end
+    return out
+end
+
 -- Loads a saved variation (or the "Before last load" copy when id is "undo").
 -- skip (2026.12.17.04, from the checklist): { champion, gear, attributes, role = true } steps left out
-function A.Load(id, skip)
+-- startGear (2026.12.18.07, from the checklist): the gear you had on before the base was loaded
+function A.Load(id, skip, startGear)
     DropStale()
     if job then A.Msg("Still loading " .. job.name .. ".") return end
     if IsUnitInCombat("player") then A.Msg("Load after the fight.") return end
@@ -1207,6 +1218,10 @@ function A.Load(id, skip)
     if A.StorageOn() and A.Storage().putBack then
         for u, link in pairs((c.pending and c.pending.back) or {}) do job.back[u] = link end
         for u, link in pairs(A.LeaveList(c.current, job.before)) do job.back[u] = link end
+        -- 2026.12.18.07: the armory restore for a new base may have taken that gear off already
+        if startGear then
+            for u, link in pairs(A.LeaveList(c.current, { gear = startGear })) do job.back[u] = link end
+        end
     end
     Next()
 end

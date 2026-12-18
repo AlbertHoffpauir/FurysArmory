@@ -19,6 +19,8 @@ local storeBtn, cureShown
 -- 2026.12.17.18 (Albert: "the store kills the checklist window"): the Crown Store is its own
 -- screen; the checklist waits while it is up and comes back when it closes
 local open = false
+local startGear   -- the gear you had on when the checklist opened (2026.12.18.07)
+local backSkipBtn
 local function InStore() return SCENE_MANAGER:IsShowing("market") end
 -- 2026.12.17.08 (Albert: "check for armory assistant ... an option to auto summon it and put a
 -- button to summon it on that part of the checklist like banker")
@@ -35,11 +37,32 @@ function A.ArmoryHelperOwned()
     end
 end
 
-local function SummonHelper()
-    local id = A.ArmoryHelperOwned()
-    if id and GetActiveCollectibleByType(COLLECTIBLE_CATEGORY_TYPE_ASSISTANT, GAMEPLAY_ACTOR_CATEGORY_PLAYER) ~= id then
-        UseCollectible(id, GAMEPLAY_ACTOR_CATEGORY_PLAYER)
+-- 2026.12.18.06 (Albert: "will need a check to see if it is blocked, like in a house or in a
+-- scored trial"): the game's own block reason, or nil when the assistant can be called here.
+function A.AssistantBlocked(id)
+    local reason = GetCollectibleBlockReason(id, GAMEPLAY_ACTOR_CATEGORY_PLAYER)
+    if reason ~= COLLECTIBLE_USAGE_BLOCK_REASON_NOT_BLOCKED then
+        return zo_strformat(GetString("SI_COLLECTIBLEUSAGEBLOCKREASON", reason))
     end
+end
+
+-- Calls an assistant. quiet: say nothing when it is blocked (the auto summon tries again later).
+-- Returns true when it was called or is already out.
+function A.CallAssistant(id, quiet)
+    if GetActiveCollectibleByType(COLLECTIBLE_CATEGORY_TYPE_ASSISTANT, GAMEPLAY_ACTOR_CATEGORY_PLAYER) == id then return true end
+    local why = A.AssistantBlocked(id)
+    if why then
+        if not quiet then ZO_Alert(UI_ALERT_CATEGORY_ALERT, SOUNDS.NEGATIVE_CLICK, "Can't call your assistant here: " .. why) end
+        return false
+    end
+    UseCollectible(id, GAMEPLAY_ACTOR_CATEGORY_PLAYER)
+    return true
+end
+
+local function SummonHelper(quiet)
+    local id = A.ArmoryHelperOwned()
+    if not id then return false end
+    return A.CallAssistant(id, quiet)
 end
 local CURE_SEARCH = "vampire/werewolf cure"   -- 2026.12.17.06 (Albert): the product's own name
 -- 2026.12.17.04 (Albert: "add an option on the checklist to bypass things ... by default try to
@@ -239,6 +262,19 @@ local function Evaluate(target, live)
             st.gear = { state = "todo", how = "Goes on by itself, while the game's respec wait runs." }
         end
     end
+    -- 2026.12.18.07 (Albert: "do stop the process and offer a Open your bank or a skip option for
+    -- putting stuff back"): after the load, gear you took off that waits for the bank holds the
+    -- Gear step until it is in the bank or skipped
+    if finished and st.gear.state == "done" and A.StorageOn() and A.Storage().putBack then
+        local n = A.BackWaiting()
+        if n > 0 then
+            st.gear = { state = "todo", how = zo_strformat("<<1>> you took off <<2>> back into your bank. Open your bank (a banker or your banker assistant) and <<3>> in by <<4>>, or Skip to leave <<5>> in your bag.",
+                n == 1 and "1 piece" or (n .. " pieces"), n == 1 and "goes" or "go", n == 1 and "it goes" or "they go",
+                n == 1 and "itself" or "themselves", n == 1 and "it" or "them") }
+            st.banker = not IsBankOpen() and A.BankerOwned() ~= nil
+            st.putBack = true
+        end
+    end
 
     -- attributes
     local add, addAll = 0, true
@@ -377,6 +413,14 @@ local function Build()
     bankerBtn:SetWidth(220)
     bankerBtn:SetAnchor(TOPRIGHT, rows.gear.box, TOPLEFT, RIGHT - 90 - 8, -4)   -- left of Skip
     bankerBtn:SetHidden(true)
+    -- 2026.12.18.07: Skip for gear waiting to go back into the bank (after the load)
+    backSkipBtn = T().Button("FurysArmoryChecklistBackSkip", win, "Skip", function()
+        A.SkipBack()
+        A.RefreshChecklist(true)
+    end, "Leaves the gear you took off in your bag. Nothing is put back.")
+    backSkipBtn:SetWidth(90)
+    backSkipBtn:SetAnchor(TOPRIGHT, rows.gear.box, TOPLEFT, RIGHT, -4)
+    backSkipBtn:SetHidden(true)
     gearCount = WINDOW_MANAGER:CreateControl("FurysArmoryChecklistGearCount", win, CT_LABEL)
     gearCount:SetFont(T().FONT_BODY)
     gearCount:SetColor(T().WARN:UnpackRGBA())
@@ -392,7 +436,7 @@ local function Build()
     gearFill:SetDrawLevel(1)
     nowBtn = T().Button("FurysArmoryChecklistNow", win, "Load the rest now", function()
         if targetId and not A.IsLoading() then
-            A.Load(targetId, skip)
+            A.Load(targetId, skip, startGear)
             started = A.IsLoading() or finished
         end
     end, "Loads everything after the base now, without waiting for the base or a free champion point reset at the armory. What doesn't fit is named.")
@@ -494,6 +538,7 @@ local function Draw()
     end
     local progress = load and load.step == "gear" and load.progress
     bankerBtn:SetHidden(not st.banker or load ~= nil)
+    backSkipBtn:SetHidden(not st.putBack or load ~= nil)
     gearCount:SetHidden(not progress)
     gearBar:SetHidden(not progress)
     gearFill:SetHidden(not progress)
@@ -529,8 +574,8 @@ function A.RefreshChecklist(fast)
         -- 2026.12.17.08: the armory step waits on an armory build: your armory assistant can help
         st.helper = st.armory.state == "todo" and st.armorySlot ~= nil and A.ArmoryHelperOwned() ~= nil
         if st.helper and A.SV().autoHelper and not helperCalled and not started and not IsUnitInCombat("player") then
-            helperCalled = true
-            SummonHelper()
+            -- blocked (a house, a scored trial): try again on a later look
+            helperCalled = SummonHelper(true)
         end
         -- 2026.12.17.05: the cure step is up: the store opens to it once
         if st.cure and not cureShown and not started and not IsUnitInCombat("player") then
@@ -540,7 +585,7 @@ function A.RefreshChecklist(fast)
         win:GetNamedChild("Target"):SetText("Base: " .. A.BaseText(var.snap) .. ". You are on " .. A.BaseText(live) .. ".")
         -- the load starts by itself once the base is right
         if st.baseOk and not st.cpWait and not started and not finished and not InStore() and not A.IsLoading() and not IsUnitInCombat("player") then
-            A.Load(targetId, skip)
+            A.Load(targetId, skip, startGear)
             started = A.IsLoading() or finished
             st = Evaluate(var.snap, A.Capture())
         end
@@ -562,6 +607,11 @@ function A.ChecklistFinished(j)
     A.RefreshChecklist(true)
 end
 
+-- Is the checklist waiting on the bank to put gear back for the variation you are on? (2026.12.18.07)
+function A.ChecklistWantsBank()
+    return open and finished and st ~= nil and st.putBack == true and targetId == A.Char().current
+end
+
 function A.HideChecklist()
     open = false
     EVENT_MANAGER:UnregisterForUpdate(POLL)
@@ -577,6 +627,10 @@ function A.ShowChecklist(id)
     Build()
     targetId, started, finished, lastNotes, closeAt, st = id, false, false, nil, nil, nil
     skip, cureShown, helperCalled, open = {}, false, false, true
+    -- 2026.12.18.07 (Albert: Werewolf DPS gear set to Keep in Bank stayed in the bag after loading
+    -- a tank on another base): the armory restore for the base swaps your gear before the load
+    -- starts, so the gear you had on is read now, while it is still on.
+    startGear = A.WornGear()
     win:SetHidden(false)
     A.RefreshChecklist(true)
     EVENT_MANAGER:UnregisterForUpdate(POLL)
