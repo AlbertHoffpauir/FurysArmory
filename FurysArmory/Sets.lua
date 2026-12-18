@@ -844,6 +844,40 @@ function A.RoleTags()
     return key and { [key] = true } or {}
 end
 
+-- 2026.12.18.21 (Albert: "Slimecraw Med Dev and Slimecraw Lgt Sturdy would solve this issue"):
+-- From what I wear names a set by its set, armor weight and trait, so two copies of one set
+-- in other weights or traits don't end up as "Slimecraw" and "Slimecraw custom".
+local WEIGHT_SHORT = { [ARMORTYPE_LIGHT] = "Lgt", [ARMORTYPE_MEDIUM] = "Med", [ARMORTYPE_HEAVY] = "Hvy" }
+local TRAIT_SHORT = {   -- English trait names; other languages keep the full name
+    Bloodthirsty = "Blood", Charged = "Charged", Decisive = "Dec", Defending = "Def", Divines = "Div",
+    Impenetrable = "Impen", Infused = "Inf", Intricate = "Intr", Invigorating = "Invig", Nirnhoned = "Nirn",
+    Ornate = "Orn", Powered = "Pow", Precise = "Prec", Protective = "Prot", Reinforced = "Reinf",
+    Sharpened = "Sharp", Training = "Train", ["Well-fitted"] = "WF", ["Well-Fitted"] = "WF",
+}
+local function Most(counts)
+    local best, n = nil, 0
+    for key, count in pairs(counts) do
+        if count > n or (count == n and key < best) then best, n = key, count end
+    end
+    return best
+end
+local function WornSetName(name, gear)
+    local weights, traits = {}, {}
+    for _, g in ipairs(gear) do
+        local w = WEIGHT_SHORT[GetItemLinkArmorType(g.link)]
+        if w then weights[w] = (weights[w] or 0) + 1 end
+        local t = A.PieceInfo(g.link).trait
+        if t ~= "" then
+            t = TRAIT_SHORT[t] or t
+            traits[t] = (traits[t] or 0) + 1
+        end
+    end
+    local parts = { name }
+    parts[#parts + 1] = Most(weights)
+    parts[#parts + 1] = Most(traits)
+    return table.concat(parts, " ")
+end
+
 function A.SetsFromWorn()
     local all = A.Sets()
     local bySet, order = {}, {}
@@ -889,8 +923,7 @@ function A.SetsFromWorn()
         else
             have = A.NewSetId()
             local kind = A.KindOf(b.slots)
-            local setName = name
-            if names[zo_strlower(setName)] then setName = name .. " " .. zo_strlower(A.KindName(kind)) end
+            local setName = WornSetName(name, b.gear)
             local try, n = setName, 1
             while names[zo_strlower(try)] do
                 n = n + 1

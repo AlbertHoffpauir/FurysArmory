@@ -153,7 +153,7 @@ More about sets:
 
 - **Variations use sets**: pick a variation and press **Gear sets** under the side panel. Stack Set 1, Set 2 and so on from an A to Z list with a search box. Their pieces go on over the gear the variation saved.
 - **No overlaps**: a set that uses a slot an earlier set already uses can't be added, and says which set holds it. **New set** from there greys out the slots already taken.
-- **From what I wear**: on the Gear sets tab, makes a set for every set you have on (skipping ones already saved) and puts them all in one group. A variation with no sets yet shows the same button under the side panel, and it gives the sets to that variation. New sets and groups it makes get the DPS, Heal or Tank tag of the role you have picked.
+- **From what I wear**: on the Gear sets tab, makes a set for every set you have on, named by set, weight and trait like "Slimecraw Med Div" (skipping ones already saved), and puts them all in one group. A variation with no sets yet shows the same button under the side panel, and it gives the sets to that variation. New sets and groups it makes get the DPS, Heal or Tank tag of the role you have picked.
 - **Mythic**: make it a Custom set with its one slot. Only one mythic per variation or group.
 - **Set check**: before anything moves, the outfit you would end up in is counted. A set that is short or over is named, and you choose to go on or cancel.
 - **Groups** (the Groups tab): several sets under one name, like your off tank outfit. **Wear** puts them all on at once.
