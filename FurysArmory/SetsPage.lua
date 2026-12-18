@@ -1,10 +1,10 @@
--- Fury's Armory: the Gear sets page of the window (2026.12.15.36).
---   Two tabs under the title: Variations and Gear sets. The Gear sets page lists this
---   character's gear sets under three headings, DPS, Heal and Tank. The headings are only tags to
+-- Fury's Armory Toolset: the Gear sets page of the window (2026.12.15.36).
+--   Two tabs under the title: Variations and Gear sets. The Gear sets page lists the gear sets
+--   (2026.12.18.18: one list for all your characters) under three headings, DPS, Heal and Tank. The headings are only tags to
 --   keep the list in order (Albert: "it's just a organizational tag"): any set can have any tag,
 --   several, or none. Click a set to see its pieces and where they are, double-click to wear it.
---   2026.12.15.41: a third tab, Groups, on the same page: a group is one gear set per set
---   location, worn in one go. mode says which of the two lists the page shows.
+--   2026.12.15.41: a third tab, Groups, on the same page: a group is a list of gear sets, worn in
+--   one go. mode says which of the two lists the page shows.
 local A = FurysArmory
 
 local ROW_TYPE, ROW_H = 1, 28
@@ -20,7 +20,7 @@ local lastSide          -- the text this page put in the side panel last
 
 local COLUMNS = {
     { key = "name",  text = "Set",         group = "Group", x = 6,   w = 250, tip = "The name. The worn-gear mark in front: all of it is on now." },
-    { key = "loc",   text = "Location",    group = "Sets",  x = 262, w = 104, tip = "A set: the set location it was saved for. A group: how many sets it holds." },
+    { key = "loc",   text = "Type",        group = "Sets",  x = 262, w = 104, tip = "A set: Armor, Jewelry, Monster or Custom (the slots it holds). A group: how many sets it holds." },
     { key = "where", text = "Where it is", x = 372, w = 210, tip = "Where its pieces are now. Your bank and storage chests are only looked at with Gear storage on." },
 }
 local TAGS = {
@@ -43,8 +43,8 @@ function A.ShowSetSide()
             lastSide = A.GroupText(group)
         else
             lastSide = ("Groups\n\n"
-                .. "A group is one gear set per set location, under a name: your body set, jewelry set, monster set and so on. Wear puts all of them on in one go, with one set check for the whole outfit.\n\n"
-                .. "To start: put on the sets you want, press New group, press From what I have on, name it and save. Or pick a set for each location yourself.\n\n"
+                .. "A group is a list of gear sets under a name: Set 1, Set 2 and so on. Wear puts all of them on in one go, with one set check for the whole outfit. Groups are the same on all your characters.\n\n"
+                .. "To start: put on the gear you want, press New group, press From what I wear, name it and save. Or add the sets yourself.\n\n"
                 .. "A group points at your gear sets. Change a set and every group that holds it follows.")
         end
         A.ShowText(lastSide)
@@ -55,8 +55,9 @@ function A.ShowSetSide()
         lastSide = A.SetText(set)
     else
         lastSide = ("Gear sets\n\n"
-            .. "A gear set is the pieces for one set location (Body, Jewelry, Monster, Back bar, Mythic or One off), saved under a name. It is not tied to a variation: any set goes over whatever you have on.\n\n"
-            .. "To start: press New set, pick the location, then pick a piece. The other slots fill in with pieces of the same set you own, and you can change any of them.\n\n"
+            .. "A gear set is a name and the pieces for the slots you tick: Armor, Jewelry, Monster, or Custom (any 1 to 14 slots). Gear sets are one list for all your characters; each one uses its own copies of the pieces.\n\n"
+            .. "To start: press New set, pick Armor, Jewelry or Monster (or tick the slots), then pick a piece. The other slots fill in with pieces of the same set you own, and you can change any of them.\n\n"
+            .. "A variation can hold gear sets too: pick it on the Variations tab and press Gear sets under it.\n\n"
             .. "Double-click a set to wear it. A set check runs first, before anything moves.\n\n"
             .. "DPS, Heal and Tank are only tags to keep the list in order.")
     end
@@ -112,7 +113,6 @@ local function UpdateButtons()
     local has = id ~= nil and (mode == "groups" and A.Groups() or A.Sets())[id] ~= nil
     for _, name in ipairs({ "Wear", "Edit", "Delete" }) do buttons[name]:SetEnabled(has) end
     buttons.New:SetText(mode == "groups" and "New group" or "New set")
-    buttons.Locations:SetHidden(mode == "groups")
     locDrop:SetHidden(mode == "groups")
 end
 
@@ -125,7 +125,7 @@ local function FillMythic()
         if at and A.ItemSig(it.link) == A.ItemSig(worn.link) then value = i end
     end
     T().SetDrop(mythicDrop, { prefix = "Mythic: ", choices = choices, value = value, min = 150,
-        tip = "The mythic you wear, picked on its own: it goes over any gear set. A mythic takes a slot from a 5-piece set, so a piece of that set goes on your shoulders (or your head) to keep it whole. None puts your set pieces back.",
+        tip = "The mythic you wear, picked on its own: it goes over any gear set, in its own slot. None puts the piece of your gear set for that slot back.",
         onPick = function(id)
             if id == "none" then A.MythicOff() else A.WearMythic(mythics[id]) end
         end })
@@ -150,9 +150,9 @@ function A.RefreshSets(force)
         else
             local where, on = A.SetWhere(set, items)
             if on then onNow[#onNow + 1] = set.name end
-            if locFilter == "all" or set.loc == locFilter then
+            if locFilter == "all" or set.kind == locFilter then
                 rows[#rows + 1] = { mode = mode, id = id, name = set.name, tags = set.tags or {}, where = where, on = on,
-                                    locText = A.LocName(set.loc), words = "", pieces = #(set.gear or {}) }
+                                    locText = A.KindName(set.kind), words = "", pieces = #(set.gear or {}) }
             end
         end
     end
@@ -185,9 +185,9 @@ function A.RefreshSets(force)
     PaintHeads()
 
     local choices = { { id = "all", label = "All" } }
-    for _, l in ipairs(A.SET_LOCS) do choices[#choices + 1] = { id = l.id, label = l.label } end
-    T().SetDrop(locDrop, { prefix = "Location: ", choices = choices, value = locFilter, min = 150,
-        tip = "Show only the sets saved for one set location.",
+    for _, l in ipairs(A.SET_KINDS) do choices[#choices + 1] = { id = l.id, label = l.label } end
+    T().SetDrop(locDrop, { prefix = "Type: ", choices = choices, value = locFilter, min = 150,
+        tip = "Show only one type of set: Armor, Custom, Jewelry or Monster.",
         onPick = function(id)
             locFilter = id
             A.RefreshSets()
@@ -195,7 +195,7 @@ function A.RefreshSets(force)
     FillMythic()
 
     table.sort(onNow)
-    footer:SetText(zo_strformat("<<1>> <<2>> on this character.  <<3>>", total,
+    footer:SetText(zo_strformat("<<1>> <<2>>, the same on all your characters.  <<3>>", total,
         mode == "groups" and (total == 1 and "group" or "groups") or (total == 1 and "gear set" or "gear sets"),
         #onNow > 0 and ("On now: " .. table.concat(onNow, ", ") .. ".") or "Click a row to see it, double-click to wear it."))
     if pickedId[mode] and not sets[pickedId[mode]] then pickedId[mode] = nil end
@@ -214,7 +214,7 @@ function A.SetRowEnter(row)
     if data.mode == "groups" then
         lines[#lines + 1] = "Sets: " .. (#data.names > 0 and table.concat(data.names, ", ") or "none")
     else
-        lines[#lines + 1] = "Set location: " .. data.locText
+        lines[#lines + 1] = "Type: " .. data.locText
         lines[#lines + 1] = zo_strformat("Pieces: <<1>>", data.pieces)
     end
     lines[#lines + 1] = "Tags: " .. A.TagText(data)
@@ -283,15 +283,35 @@ local function Delete()
     end
     local set = id and A.Sets()[id]
     if not set then return end
-    local used = 0
-    for _, group in pairs(A.Groups()) do
-        for _, setId in pairs(group.sets) do
-            if setId == id then used = used + 1 end
+    -- 2026.12.18.18: the variations (this character's and shared ones) and groups that hold it
+    local users = {}
+    local function Holds(list)
+        for _, setId in ipairs(list or {}) do
+            if setId == id then return true end
         end
+        return false
     end
-    local text = "Delete the gear set " .. set.name .. "? Its pieces stay where they are. This can't be undone."
-    if used > 0 then text = text .. zo_strformat(" <<1>> <<2>> it: there it will show as \"set deleted\".", used, used == 1 and "group holds" or "groups hold") end
+    for _, group in pairs(A.Groups()) do
+        if Holds(group.list) then users[#users + 1] = group.name .. " (group)" end
+    end
+    for _, var in pairs(A.Char().vars) do
+        if Holds(var.sets) then users[#users + 1] = var.name end
+    end
+    for _, var in pairs(A.Shared().vars) do
+        if Holds(var.sets) then users[#users + 1] = var.name end
+    end
+    table.sort(users)
+    local text = "Delete the gear set " .. set.name .. " for all your characters? Its pieces stay where they are. This can't be undone."
+    if #users > 0 then text = text .. "\n\nIt leaves: " .. table.concat(users, ", ") .. ". Variations on your other characters drop it too." end
     T().Confirm("Delete", text, "Delete", function()
+        local function Drop(list)
+            for i = #(list or {}), 1, -1 do
+                if list[i] == id then table.remove(list, i) end
+            end
+        end
+        for _, group in pairs(A.Groups()) do Drop(group.list) end
+        for _, var in pairs(A.Char().vars) do Drop(var.sets) end
+        for _, var in pairs(A.Shared().vars) do Drop(var.sets) end
         A.Sets()[id] = nil
         local worn = A.Char().wornSets
         for loc, setId in pairs(worn) do
@@ -307,7 +327,7 @@ local BUTTONS = {
     { key = "Wear", text = "Wear", kind = "main", fn = WearPicked,
       tip = "Puts the picked set's pieces on (a group: every set of it, in one go) and leaves the rest of what you have on alone. A set check runs first, before anything moves. With Gear storage on, pieces come out of your open bank and the ones they replace go back in." },
     { key = "New", text = "New set", fn = function() if mode == "groups" then A.ShowGroupEdit(nil) else A.ShowSetEdit(nil) end end,
-      tip = "Gear sets: makes a new set (a name, a set location and a piece for each of its slots). Groups: makes a new group (a name and one gear set per set location)." },
+      tip = "Gear sets: makes a new set (a name, its slots and a piece for each). Groups: makes a new group (a name and a list of gear sets)." },
     { key = "Edit", text = "Edit", fn = function()
           local id = pickedId[mode]
           if not id then return end
@@ -316,8 +336,6 @@ local BUTTONS = {
       tip = "Changes the picked set (name, tags, pieces) or the picked group (name, tags, sets)." },
     { key = "Delete", text = "Delete", kind = "danger", fn = Delete,
       tip = "Deletes the picked set or group. Pieces stay where they are, and deleting a group leaves its sets." },
-    { key = "Locations", text = "Set locations", fn = function() A.ShowLocations() end,
-      tip = "Which slots belong to Body, Jewelry, Monster and Back bar, and which are your Mythic or One off slot. Yours to change." },
 }
 
 -- which = "vars", "sets" or "groups"
@@ -344,7 +362,6 @@ end
 
 function A.HideSetWindows()
     A.HideSetEdit()
-    A.HideLocations()
     A.HideGroupEdit()
 end
 
@@ -367,10 +384,10 @@ function A.BuildSetsPage(window)
         "Your variations: skills, bars, attributes, gear and champion bar, loaded as one.")
     tabVars:SetAnchor(TOPLEFT, win, TOPLEFT, 14, 56)
     tabSets = MakeTab("FurysArmoryWindowTabSets", "Gear sets", 100, function() ShowPage("sets") end,
-        "Your gear sets: the pieces for one set location, worn over any variation.")
+        "Your gear sets, the same on all your characters: worn over any variation, or held by a variation.")
     tabSets:SetAnchor(LEFT, tabVars, RIGHT, 6, 0)
     tabGroups = MakeTab("FurysArmoryWindowTabGroups", "Groups", 80, function() ShowPage("groups") end,
-        "Groups of gear sets: one set per set location, worn in one go.")
+        "Groups of gear sets, worn in one go.")
     tabGroups:SetAnchor(LEFT, tabSets, RIGHT, 6, 0)
     T().TabActive(tabVars, true)
     T().TabActive(tabSets, false)
@@ -386,7 +403,7 @@ function A.BuildSetsPage(window)
     page:SetHidden(true)
 
     search = T().SearchBox("FurysArmoryWindowSetsSearch", page, 300, "Search", function() A.RefreshSets() end,
-        "Type part of a set's name, location, tag or where it is to show only those.")
+        "Type part of a set's name, type, tag or where it is to show only those.")
     search:SetAnchor(TOPLEFT, win, TOPLEFT, 16, 96)
     locDrop = T().DropDown("FurysArmoryWindowSetsLoc", page)
     locDrop:SetHeight(30)

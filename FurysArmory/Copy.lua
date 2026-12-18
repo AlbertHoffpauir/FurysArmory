@@ -1,4 +1,4 @@
--- Fury's Armory: the armory backup in a window you can copy from (Ctrl+A, Ctrl+C).
+-- Fury's Armory Toolset: the armory backup in a window you can copy from (Ctrl+A, Ctrl+C).
 --   The copied text has one line per detail and TABS between its columns (build, part, value),
 --   so it pastes straight into a spreadsheet. Typing in the box changes nothing saved.
 local A = FurysArmory

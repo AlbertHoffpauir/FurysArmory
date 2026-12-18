@@ -1,4 +1,4 @@
--- Fury's Armory: a written copy of every armory build, so a slot can be reused for testing and
+-- Fury's Armory Toolset: a written copy of every armory build, so a slot can be reused for testing and
 -- put back by hand later. The game keeps armory builds on its servers and no addon can write one
 -- back, so this is a record: name, curse, mundus, bars, champion bar, attributes, skill and
 -- champion points, outfit and gear, as the armory itself lists them.

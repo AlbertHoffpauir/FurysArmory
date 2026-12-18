@@ -1,4 +1,4 @@
--- Fury's Armory: loading a variation, one step after the other.
+-- Fury's Armory Toolset: loading a variation, one step after the other.
 --   1. Skills, morphs and both bars. If any bought skill differs, the game's free respec starts
 --      (its short cast), the skills are filled in and saved. Bars alone need no respec.
 --   2. Attributes, with the game's attribute respec, only when they differ.
@@ -913,19 +913,19 @@ local function SettleGear(backLeft)
     local waiting = #inBank + #missing + #stuck
     for _ in pairs(chest) do waiting = waiting + 1 end
     if #inBank > 0 then
-        Note(zo_strformat("<<1>> in your bank: <<2>>. Open your bank (a banker or your banker assistant) and Fury's Armory asks to take <<3>> out<<4>>.",
+        Note(zo_strformat("<<1>> in your bank: <<2>>. Open your bank (a banker or your banker assistant) and Fury's Armory Toolset asks to take <<3>> out<<4>>.",
             #inBank == 1 and "1 piece is" or (#inBank .. " pieces are"), table.concat(inBank, ", "),
             #inBank == 1 and "it" or "them",
             A.Storage().putBack and " and put the gear you take off back in" or ""))
     end
     for where, names in pairs(chest) do
-        Note(zo_strformat("In <<1>>: <<2>>. Open that chest and Fury's Armory asks to take <<3>> out.", where, table.concat(names, ", "),
+        Note(zo_strformat("In <<1>>: <<2>>. Open that chest and Fury's Armory Toolset asks to take <<3>> out.", where, table.concat(names, ", "),
             #names == 1 and "it" or "them"))
     end
     if #stuck > 0 then Note("Stayed in the bank (is your bag full?): " .. table.concat(stuck, ", ") .. ".") end
     if #missing > 0 then
         if storage then
-            Note("Not found in your bag or bank: " .. table.concat(missing, ", ") .. ". If a storage chest holds " .. (#missing == 1 and "it" or "them") .. ", open the chest and Fury's Armory asks to take " .. (#missing == 1 and "it" or "them") .. " out.")
+            Note("Not found in your bag or bank: " .. table.concat(missing, ", ") .. ". If a storage chest holds " .. (#missing == 1 and "it" or "them") .. ", open the chest and Fury's Armory Toolset asks to take " .. (#missing == 1 and "it" or "them") .. " out.")
         else
             Note("Gear not in your bag: " .. table.concat(missing, ", "))
         end
@@ -935,7 +935,7 @@ local function SettleGear(backLeft)
     if backLeft and #backLeft > 0 then Note("Stayed in your bag (bank full, or the bank doesn't take it): " .. table.concat(backLeft, ", ") .. ".") end
     if waitCount > 0 and #inBank == 0 then
         -- only said, never a lit step: nothing is wrong
-        job.notes[#job.notes + 1] = zo_strformat("<<1>> you took off can go back into your bank: the next time you open it, Fury's Armory asks first.", Pieces(waitCount))
+        job.notes[#job.notes + 1] = zo_strformat("<<1>> you took off can go back into your bank: the next time you open it, Fury's Armory Toolset asks first.", Pieces(waitCount))
     end
     local c = A.Char()
     if storage and (job.id or job.wear) and (waiting > 0 or waitCount > 0) then
@@ -1192,6 +1192,8 @@ function A.Load(id, skip, startGear)
     end
     -- 2026.12.16.01 (EH6): an ESO-Hub variation picks its pieces again from what you have now
     local hubNote = A.HubResolve(target)
+    -- 2026.12.18.18: a variation's gear sets go on over its saved gear
+    if id ~= "undo" then target = A.VarSnap(A.Var(id)) end
     c.undo = { snap = A.Capture(), at = os.time(), from = c.current }
     -- 2026.12.15.47: at an open bank or chest the gear goes first. The skill respec opens the Skills
     -- window, which closes the bank, and the pieces in it would have been left waiting.
@@ -1235,7 +1237,7 @@ function A.LoadGear(id)
     local c = A.Char()
     local var = A.Var(id)
     if not var then return end
-    job = { gearOnly = true, steps = { "gear" }, stepNotes = {}, before = A.Capture(), id = id, name = var.name, target = var.snap, step = 0,
+    job = { gearOnly = true, steps = { "gear" }, stepNotes = {}, before = A.Capture(), id = id, name = var.name, target = A.VarSnap(var), step = 0,
             notes = {}, did = {}, started = GetFrameTimeSeconds(), back = (c.pending and c.pending.back) or {} }
     Next()
 end

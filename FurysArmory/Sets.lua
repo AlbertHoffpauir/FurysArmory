@@ -1,31 +1,32 @@
--- Fury's Armory: gear sets (2026.12.15.36, Albert: "for a LOT of trials we have to mix and match
+-- Fury's Armory Toolset: gear sets (2026.12.15.36, Albert: "for a LOT of trials we have to mix and match
 -- sets with other players ... choose new sets to wear without having to create a whole new
 -- variation").
---   A gear set is a name plus the pieces for one set location: Body, Jewelry, Monster, Back bar,
---   Mythic or One off. Which slots belong to which location is yours to change (Set locations).
---   Sets belong to the character, not to a variation: any set goes over any variation.
+--   2026.12.18.18 (Albert: "if you make a set it is always shared in a dropdown listed by alpha so
+--   you can just assign it to a variation on any toon. I reuse a LOT of the same sets"):
+--   Gear sets and groups are one list for every character on this PC. Gear storage finds each
+--   character's own copy of a piece (the same item, trait, quality and enchant). A set is a name
+--   plus the slots you ticked: Armor, Jewelry and Monster tick their slots for you, Custom is any
+--   1 to 14 slots. Variations and groups stack sets (Set 1, Set 2...); a set can't take a slot an
+--   earlier set has, and only one set may hold a mythic (the game allows one). The old set
+--   locations and the automatic mythic rule are gone ("we can't do all the thinking for the user").
 --   Wear puts the set's pieces on and touches nothing else. It runs the same Gear step as a load,
 --   so Gear storage finds pieces in your bank and puts the replaced ones back.
 --   Before anything moves, a set check counts the outfit you would end up in.
---   Mythic rule (Albert): a mythic takes a slot from a 5-piece set, so a piece of that set goes
---   on your shoulders to keep it whole, or on your head when the mythic is the shoulders or you
---   own no shoulder piece of it.
 local A = FurysArmory
 
 local function Clean(text) return zo_strformat("<<1>>", text or "") end
 
 -- A to Z
-A.SET_LOCS = {
-    { id = "back",    label = "Back bar" },
-    { id = "body",    label = "Body" },
+A.SET_KINDS = {
+    { id = "armor",   label = "Armor" },
+    { id = "custom",  label = "Custom" },
     { id = "jewelry", label = "Jewelry" },
     { id = "monster", label = "Monster" },
-    { id = "mythic",  label = "Mythic" },
-    { id = "oneoff",  label = "One off" },
 }
-local LOC_NAME = {}
-for _, l in ipairs(A.SET_LOCS) do LOC_NAME[l.id] = l.label end
-function A.LocName(loc) return LOC_NAME[loc] or "?" end
+local KIND_NAME = {}
+for _, k in ipairs(A.SET_KINDS) do KIND_NAME[k.id] = k.label end
+function A.KindName(kind) return KIND_NAME[kind] or "Custom" end
+A.LocName = A.KindName   -- older callers
 
 -- top to bottom, as the character window shows them
 A.SET_SLOTS = {
@@ -43,84 +44,251 @@ local SLOT_NAME = {
 }
 function A.SlotName(e) return SLOT_NAME[e] or "?" end
 
--- The rows of the Set locations window: each bar is one row (both hands move together).
-A.LOC_ROWS = {
-    { name = "Head", slots = { EQUIP_SLOT_HEAD } },
-    { name = "Shoulders", slots = { EQUIP_SLOT_SHOULDERS } },
-    { name = "Chest", slots = { EQUIP_SLOT_CHEST } },
-    { name = "Hands", slots = { EQUIP_SLOT_HAND } },
-    { name = "Waist", slots = { EQUIP_SLOT_WAIST } },
-    { name = "Legs", slots = { EQUIP_SLOT_LEGS } },
-    { name = "Feet", slots = { EQUIP_SLOT_FEET } },
-    { name = "Neck", slots = { EQUIP_SLOT_NECK } },
-    { name = "Ring 1", slots = { EQUIP_SLOT_RING1 } },
-    { name = "Ring 2", slots = { EQUIP_SLOT_RING2 } },
-    { name = "Front bar weapons", slots = { EQUIP_SLOT_MAIN_HAND, EQUIP_SLOT_OFF_HAND } },
-    { name = "Back bar weapons", slots = { EQUIP_SLOT_BACKUP_MAIN, EQUIP_SLOT_BACKUP_OFF } },
+-- The slots each preset ticks (Albert 2026-12-18). Jewelry may leave its back bar out.
+A.KIND_SLOTS = {
+    armor   = { EQUIP_SLOT_CHEST, EQUIP_SLOT_HAND, EQUIP_SLOT_WAIST, EQUIP_SLOT_LEGS, EQUIP_SLOT_FEET },
+    jewelry = { EQUIP_SLOT_NECK, EQUIP_SLOT_RING1, EQUIP_SLOT_RING2, EQUIP_SLOT_MAIN_HAND, EQUIP_SLOT_OFF_HAND,
+                EQUIP_SLOT_BACKUP_MAIN, EQUIP_SLOT_BACKUP_OFF },
+    monster = { EQUIP_SLOT_HEAD, EQUIP_SLOT_SHOULDERS },
 }
+local JEWELRY_NO_BACK = { EQUIP_SLOT_NECK, EQUIP_SLOT_RING1, EQUIP_SLOT_RING2, EQUIP_SLOT_MAIN_HAND, EQUIP_SLOT_OFF_HAND }
 
--- How the slots start out (Albert: body set, jewelry with the front bar, monster set).
-local DEFAULT_LOC = {
-    [EQUIP_SLOT_CHEST] = "body", [EQUIP_SLOT_HAND] = "body", [EQUIP_SLOT_WAIST] = "body",
-    [EQUIP_SLOT_LEGS] = "body", [EQUIP_SLOT_FEET] = "body",
-    [EQUIP_SLOT_NECK] = "jewelry", [EQUIP_SLOT_RING1] = "jewelry", [EQUIP_SLOT_RING2] = "jewelry",
-    [EQUIP_SLOT_MAIN_HAND] = "jewelry", [EQUIP_SLOT_OFF_HAND] = "jewelry",
-    [EQUIP_SLOT_HEAD] = "monster", [EQUIP_SLOT_SHOULDERS] = "monster",
-    [EQUIP_SLOT_BACKUP_MAIN] = "back", [EQUIP_SLOT_BACKUP_OFF] = "back",
-}
-
--- Set locations are the same on every character (one saved list).
-function A.SlotLoc(e)
-    local saved = A.SV().locations
-    return saved and saved[e] or DEFAULT_LOC[e]
+-- "1,2,3": a list of slots in one order, to compare.
+local function SlotKey(slots)
+    local copy = {}
+    for i, e in ipairs(slots or {}) do copy[i] = e end
+    table.sort(copy)
+    return table.concat(copy, ",")
 end
 
-function A.SetSlotLoc(e, loc)
-    local sv = A.SV()
-    sv.locations = sv.locations or {}
-    sv.locations[e] = loc
-end
-
-function A.ResetSlotLocs() A.SV().locations = nil end
-
-function A.SlotsFor(loc)
-    local out = {}
-    for _, e in ipairs(A.SET_SLOTS) do
-        if A.SlotLoc(e) == loc then out[#out + 1] = e end
+-- The preset a list of ticked slots is, else "custom".
+function A.KindOf(slots)
+    local key = SlotKey(slots)
+    for kind, list in pairs(A.KIND_SLOTS) do
+        if SlotKey(list) == key then return kind end
     end
+    if SlotKey(JEWELRY_NO_BACK) == key then return "jewelry" end
+    return "custom"
+end
+
+-- The slots a set holds: the ones ticked, else the ones with a piece (older sets).
+function A.SetSlots(set)
+    if set.slots and #set.slots > 0 then return set.slots end
+    local out = {}
+    for _, g in ipairs(set.gear or {}) do out[#out + 1] = g.e end
     return out
 end
 
--- 2026.12.15.54 (Albert: Mythic said "No slot is marked Mythic yet" while he owns Oakensoul Ring):
--- the slots a set of this location starts with. Mythic works without marking a slot first: with
--- none marked, it gets the slots your own mythics go in (a ring: Ring 2).
-function A.BaseSlots(loc, pool)
-    local out = A.SlotsFor(loc)
-    if loc ~= "mythic" or #out > 0 then return out end
-    local has = {}
-    for _, it in ipairs(pool or {}) do
-        if A.PieceInfo(it.link).mythic then
-            -- the last slot it fits (2026.12.15.56: this read the slot table before it existed)
-            local last
-            for _, e in ipairs(A.SET_SLOTS) do
-                if A.PieceFits(it.link, e) then last = e end
-            end
-            if last then has[last] = true end
+------------------------------------------------------------------------------
+-- One list for every character (2026.12.18.18)
+--   sv.gearSets = { sets = { [id] = set }, nextSet, groups = { [id] = group }, nextGroup }
+--   set   = { id, name, kind, slots, gear = { { e, u, link } }, tags, at }
+--   group = { id, name, list = { set id, ... }, tags, at }
+------------------------------------------------------------------------------
+local OLD_ORDER = { "body", "jewelry", "monster", "back", "oneoff", "mythic" }
+
+local function Store()
+    local sv = A.SV()
+    local g = sv.gearSets
+    if not g then
+        g = { sets = {}, nextSet = 1, groups = {}, nextGroup = 1 }
+        sv.gearSets = g
+    end
+    return g
+end
+
+-- A name not taken yet: the character's name is added when it is.
+local function FreeName(names, name, who)
+    if not names[zo_strlower(name)] then return name end
+    local try = name .. " (" .. (who or "?") .. ")"
+    local n = 1
+    while names[zo_strlower(try)] do
+        n = n + 1
+        try = name .. " (" .. (who or "?") .. " " .. n .. ")"
+    end
+    return try
+end
+
+local function CopyTags(tags)
+    return { dps = tags ~= nil and tags.dps == true, heal = tags ~= nil and tags.heal == true, tank = tags ~= nil and tags.tank == true }
+end
+
+-- This character's own sets and groups (saved before 2026.12.18.18) move into the one list, once.
+-- A set with the same name and slots as one already there is kept once. A preset's slots make it
+-- that preset, anything else is Custom. The old lists stay under setsOld and groupsOld.
+local function MoveMine(g)
+    local c = A.Char()
+    if c.gearMoved then return end
+    c.gearMoved = true
+    if not c.sets and not c.groups then return end
+    local names, remap, moved = {}, {}, 0
+    for _, set in pairs(g.sets) do names[zo_strlower(set.name)] = set end
+    for oldId, set in pairs(c.sets or {}) do
+        local slots = {}
+        for i, e in ipairs(A.SetSlots(set)) do slots[i] = e end
+        local same = names[zo_strlower(set.name)]
+        if same and SlotKey(A.SetSlots(same)) == SlotKey(slots) then
+            remap[oldId] = same.id
+        else
+            local id = g.nextSet
+            g.nextSet = id + 1
+            local name = FreeName(names, set.name, c.who)
+            local gear = {}
+            for i, x in ipairs(set.gear or {}) do gear[i] = { e = x.e, u = x.u, link = x.link } end
+            g.sets[id] = { id = id, name = name, kind = A.KindOf(slots), slots = slots, gear = gear, at = set.at or os.time(), tags = CopyTags(set.tags) }
+            names[zo_strlower(name)] = g.sets[id]
+            remap[oldId] = id
+            moved = moved + 1
         end
     end
-    for _, e in ipairs(A.SET_SLOTS) do
-        if has[e] then out[#out + 1] = e end
+    local groupNames = {}
+    for _, group in pairs(g.groups) do groupNames[zo_strlower(group.name)] = true end
+    for _, group in pairs(c.groups or {}) do
+        local list, seen = {}, {}
+        for _, loc in ipairs(OLD_ORDER) do
+            local id = group.sets and remap[group.sets[loc]]
+            if id and not seen[id] then
+                seen[id] = true
+                list[#list + 1] = id
+            end
+        end
+        if #list > 0 then
+            local id = g.nextGroup
+            g.nextGroup = id + 1
+            local name = FreeName(groupNames, group.name, c.who)
+            groupNames[zo_strlower(name)] = true
+            g.groups[id] = { id = id, name = name, list = list, at = group.at or os.time(), tags = CopyTags(group.tags) }
+        end
+    end
+    c.setsOld, c.groupsOld = c.sets, c.groups
+    c.sets, c.groups, c.nextSetId, c.nextGroupId = nil, nil, nil, nil
+    c.wornSets = {}
+    if moved > 0 then
+        A.Msg(zo_strformat("Gear sets: <<1>> of <<2>>'s sets moved into the one list all your characters share.", moved, c.who or "this character"))
+    end
+end
+
+-- Every gear set, the same on every character: { [id] = set }.
+function A.Sets()
+    local g = Store()
+    MoveMine(g)
+    local c = A.Char()
+    c.wornSets = c.wornSets or {}
+    return g.sets
+end
+
+function A.NewSetId()
+    local g = Store()
+    local id = g.nextSet
+    g.nextSet = id + 1
+    return id
+end
+
+-- Every group: { [id] = group }.
+function A.Groups()
+    local g = Store()
+    MoveMine(g)
+    return g.groups
+end
+
+function A.NewGroupId()
+    local g = Store()
+    local id = g.nextGroup
+    g.nextGroup = id + 1
+    return id
+end
+
+------------------------------------------------------------------------------
+-- Stacking sets (variations and groups): Set 1, Set 2... in order
+------------------------------------------------------------------------------
+function A.SetHasMythic(set)
+    for _, g in ipairs(set.gear or {}) do
+        if A.PieceInfo(g.link).mythic then return true end
+    end
+    return false
+end
+
+-- Why set id can't join the list, or nil when it can: a slot an earlier set has, or a second
+-- mythic. ("Feet is used by Ansuul's Torment.")
+function A.StackProblem(list, id)
+    local all = A.Sets()
+    local set = all[id]
+    if not set then return "That set was deleted." end
+    local mine = {}
+    for _, e in ipairs(A.SetSlots(set)) do mine[e] = true end
+    local mythic = A.SetHasMythic(set)
+    for _, otherId in ipairs(list) do
+        local other = all[otherId]
+        if otherId == id then return "It is in the list already." end
+        if other then
+            local clash = {}
+            for _, e in ipairs(A.SET_SLOTS) do
+                if mine[e] then
+                    for _, x in ipairs(A.SetSlots(other)) do
+                        if x == e then clash[#clash + 1] = A.SlotName(e) end
+                    end
+                end
+            end
+            if #clash > 0 then
+                return zo_strformat("<<1>> <<2>> used by <<3>>.", table.concat(clash, ", "), #clash == 1 and "is" or "are", other.name)
+            end
+            if mythic and A.SetHasMythic(other) then
+                return zo_strformat("Only one mythic: <<1>> holds one already.", other.name)
+            end
+        end
+    end
+end
+
+-- A list of set ids without the deleted ones.
+function A.LiveList(list)
+    local all, out = A.Sets(), {}
+    for _, id in ipairs(list or {}) do
+        if all[id] then out[#out + 1] = id end
     end
     return out
 end
 
--- This character's gear sets: { [id] = { id, name, loc, tags = { dps, heal, tank }, slots, gear, at } }.
-function A.Sets()
-    local c = A.Char()
-    c.sets = c.sets or {}
-    c.nextSetId = c.nextSetId or 1
-    c.wornSets = c.wornSets or {}
-    return c.sets
+-- The pieces of a list of sets, slot by slot ({ e, u, link, set }). A later set never shares a
+-- slot with an earlier one when it was added here, but an older group might: the later one wins.
+function A.StackPieces(list)
+    local all, bySlot = A.Sets(), {}
+    for _, id in ipairs(list or {}) do
+        local set = all[id]
+        for _, g in ipairs(set and set.gear or {}) do bySlot[g.e] = { e = g.e, u = g.u, link = g.link, set = set } end
+    end
+    local out = {}
+    for _, e in ipairs(A.SET_SLOTS) do
+        if bySlot[e] then out[#out + 1] = bySlot[e] end
+    end
+    return out
+end
+
+-- A variation's gear with its sets over it: the sets' pieces in their slots, the saved gear in
+-- the rest. A two-handed weapon from a set empties the other hand; a mythic from a set takes the
+-- saved mythic off (the game allows one).
+function A.OverlaySets(gear, list)
+    local pieces = A.StackPieces(list)
+    if #pieces == 0 then return gear end
+    local taken, setMythic = {}, false
+    for _, p in ipairs(pieces) do
+        taken[p.e] = true
+        if A.PieceInfo(p.link).mythic then setMythic = true end
+        if A.OFF_OF[p.e] and A.PieceInfo(p.link).et == EQUIP_TYPE_TWO_HAND then taken[A.OFF_OF[p.e]] = true end
+    end
+    local out = {}
+    for _, g in ipairs(gear or {}) do
+        if not taken[g.e] and not (setMythic and A.PieceInfo(g.link).mythic) then out[#out + 1] = g end
+    end
+    for _, p in ipairs(pieces) do out[#out + 1] = { e = p.e, u = p.u, link = p.link } end
+    return out
+end
+
+-- What a variation puts on: its saved snapshot, with its gear sets over the gear. The same table
+-- when it has no sets; otherwise a view of it with its own gear list (nothing saved changes).
+function A.VarSnap(var)
+    if not var then return nil end
+    if not var.sets or #var.sets == 0 then return var.snap end
+    return setmetatable({ gear = A.OverlaySets(var.snap.gear, var.sets) }, { __index = var.snap })
 end
 
 ------------------------------------------------------------------------------
@@ -232,34 +400,20 @@ function A.PieceChoices(pool, e, filter, used)
     return list
 end
 
--- 2026.12.15.53 (Albert searched "night terror" in a Body set and every slot said nothing fits:
--- his three pieces are jewelry): where the pieces with that in their name do fit. Returns
--- { { loc = "jewelry", n = 3 }, ... } in the order of A.SET_LOCS, without the location skip.
-function A.PiecesElsewhere(pool, filter, skip)
-    local count = {}
+-- 2026.12.15.53/.18.18 (Albert: "it should pick the slot based on the name I search for"): the
+-- slots the pieces with that in their name fit, whether any was found, and whether every one of
+-- them is a mythic.
+function A.PieceSlotsFor(pool, filter)
+    local slots, any, allMythic = {}, false, true
     for _, it in ipairs(pool) do
         local info = A.PieceInfo(it.link)
         if zo_plainstrfind(zo_strlower(info.name .. " " .. (info.set or "") .. " " .. info.trait), filter) then
-            if info.mythic then
-                -- a mythic is a Mythic set, whatever its slot is marked
-                count.mythic = (count.mythic or 0) + 1
-            else
-                local seen = {}
-                for _, slot in ipairs(FITS[info.et] or {}) do
-                    local loc = A.SlotLoc(slot)
-                    if loc and not seen[loc] then
-                        seen[loc] = true
-                        count[loc] = (count[loc] or 0) + 1
-                    end
-                end
-            end
+            any = true
+            if not info.mythic then allMythic = false end
+            for _, e in ipairs(FITS[info.et] or {}) do slots[e] = true end
         end
     end
-    local out = {}
-    for _, l in ipairs(A.SET_LOCS) do
-        if l.id ~= skip and count[l.id] then out[#out + 1] = { loc = l.id, n = count[l.id] } end
-    end
-    return out
+    return slots, any, any and allMythic
 end
 
 -- Auto-fill: the best piece of a set you own for a slot. A worn one first, then your bag, then
@@ -282,7 +436,7 @@ end
 
 ------------------------------------------------------------------------------
 -- The set check (the same rules as the gear check you know): body and jewelry always count, of
--- the two bars the better one, a two-handed weapon counts twice. One off slots are left out.
+-- the two bars the better one, a two-handed weapon counts twice.
 ------------------------------------------------------------------------------
 local FRONT = { [EQUIP_SLOT_MAIN_HAND] = true, [EQUIP_SLOT_OFF_HAND] = true }
 local BACK = { [EQUIP_SLOT_BACKUP_MAIN] = true, [EQUIP_SLOT_BACKUP_OFF] = true }
@@ -293,7 +447,7 @@ local function Count(outfit)
     for e, piece in pairs(outfit) do
         local info = A.PieceInfo(piece.link)
         if info.mythic then mythicAt = e end
-        if info.set and not info.mythic and A.SlotLoc(e) ~= "oneoff" then
+        if info.set and not info.mythic then
             max[info.set] = info.max
             local n = info.et == EQUIP_TYPE_TWO_HAND and 2 or 1
             local into = FRONT[e] and front or (BACK[e] and back or base)
@@ -356,41 +510,11 @@ local function RestoreFor(e, outfit)
             end
         end
         if piece then
-            local score = on + (c.wornSets[set.loc] == id and 100 or 0)
+            local score = on + (c.wornSets[set.kind] == id and 100 or 0)
             if score > bestScore then bestPiece, bestScore = piece, score end
         end
     end
     return bestPiece
-end
-
--- The mythic rule. With a mythic in the outfit and a set one piece short, a piece of that set
--- you own goes on the shoulders (the head when the mythic is the shoulders, or no shoulder piece
--- is owned), as long as what is there now is a monster piece or nothing.
--- Gives the slot, the piece and the set's name, or nil and the set's name when none is owned.
-local function MythicFill(outfit, pool)
-    local sets, mythicAt = Count(outfit)
-    if not mythicAt then return end
-    local short = {}
-    for set, s in pairs(sets) do
-        if s.max >= 3 and s.best == s.max - 1 then short[#short + 1] = set end
-    end
-    if #short == 0 then return end
-    table.sort(short)
-    local used = {}
-    for _, piece in pairs(outfit) do used[piece.u] = true end
-    local order = { EQUIP_SLOT_SHOULDERS, EQUIP_SLOT_HEAD }
-    if mythicAt == EQUIP_SLOT_SHOULDERS then order = { EQUIP_SLOT_HEAD } end
-    for _, set in ipairs(short) do
-        for _, e in ipairs(order) do
-            local there = outfit[e] and A.PieceInfo(outfit[e].link)
-            local free = e ~= mythicAt and (not there or not there.set or there.max <= 2)
-            if free then
-                local it = A.SetPieceFor(pool, set, e, used)
-                if it then return e, it, set end
-            end
-        end
-    end
-    return nil, nil, short[1]
 end
 
 -- Puts the outfit's changes on: set check first, then the Gear step.
@@ -433,7 +557,6 @@ end
 local function Wear(name, pieces, onGo)
     if A.IsLoading() then A.Msg("Still loading. Try again in a moment.") return end
     local outfit = WornOutfit()
-    local pool = A.SetPool()
     local notes, gear = {}, {}
     local oldAt, newMythic
     for e, piece in pairs(outfit) do
@@ -465,21 +588,6 @@ local function Wear(name, pieces, onGo)
             if OFF_OF[g.e] and A.PieceInfo(g.link).et == EQUIP_TYPE_TWO_HAND then outfit[OFF_OF[g.e]] = nil end
         end
     end
-    local e, it, set = MythicFill(outfit, pool)
-    if e then
-        -- the set's own piece for that slot gives way
-        for i = #gear, 1, -1 do
-            if gear[i].e == e then
-                notes[#notes + 1] = zo_strformat("<<1>> is left off.", A.PieceInfo(gear[i].link).name)
-                table.remove(gear, i)
-            end
-        end
-        outfit[e] = { link = it.link, u = it.u }
-        gear[#gear + 1] = { e = e, u = it.u, link = it.link }
-        notes[#notes + 1] = zo_strformat("Mythic on: <<1>> goes on your <<2>> to keep <<3>> whole.", A.PieceInfo(it.link).name, zo_strlower(A.SlotName(e)), set)
-    elseif set then
-        notes[#notes + 1] = zo_strformat("Mythic on: you own no shoulder or head piece of <<1>> to keep it whole, so your monster set stays.", set)
-    end
     Go(name, gear, outfit, notes, onGo)
 end
 
@@ -487,7 +595,7 @@ function A.WearSet(id)
     local set = A.Sets()[id]
     if not set then return end
     if #(set.gear or {}) == 0 then A.Msg(set.name .. " has no pieces yet. Press Edit and pick them.") return end
-    Wear(set.name, set.gear, function() A.Char().wornSets[set.loc] = id end)
+    Wear(set.name, set.gear, function() A.Char().wornSets[set.kind] = id end)
 end
 
 -- The mythics you own, one line per kind, A to Z.
@@ -611,11 +719,11 @@ end
 
 -- The side panel's text for a set.
 function A.SetText(set)
-    local lines = { set.name, "", "Set location: " .. A.LocName(set.loc), "Tags: " .. A.TagText(set), "", "Pieces:" }
+    local lines = { set.name, "", "Type: " .. A.KindName(set.kind), "Tags: " .. A.TagText(set), "", "Pieces:" }
     local where = A.GearWhere({ gear = set.gear or {} })
     local have = {}
     for _, g in ipairs(set.gear or {}) do have[g.e] = g end
-    for _, e in ipairs(set.slots or {}) do
+    for _, e in ipairs(A.SetSlots(set)) do
         local g = have[e]
         if g then
             lines[#lines + 1] = "   " .. A.SlotName(e) .. ": " .. A.PieceText(g.link) .. (where[e] and ("  " .. where[e]) or "")
@@ -627,82 +735,43 @@ function A.SetText(set)
     lines[#lines + 1] = "Wear puts these pieces on and leaves the rest of what you have on alone. Double-click the set to wear it."
     if not A.StorageOn() then
         lines[#lines + 1] = ""
-        lines[#lines + 1] = "|c8A86B0Pieces are looked for on you and in your bag. To use your bank and storage chests too, turn on Fury's Armory settings > Gear storage.|r"
+        lines[#lines + 1] = "|c8A86B0Pieces are looked for on you and in your bag. To use your bank and storage chests too, turn on Fury's Armory Toolset settings > Gear storage.|r"
     end
     return table.concat(lines, "\n")
 end
 
 ------------------------------------------------------------------------------
 -- Groups (2026.12.15.41, Albert: "Groups so I can group sets together for a one click option")
---   A group is a name, tags and one gear set per set location. It points at the sets, it does
---   not copy them: change a set and every group that holds it follows.
+--   2026.12.18.18: a group is a name, tags and a list of gear sets (Set 1, Set 2...), stacked by
+--   the same rules as a variation's sets. It points at the sets, it does not copy them: change a
+--   set and every group that holds it follows.
 ------------------------------------------------------------------------------
--- { [id] = { id, name, tags, sets = { [location] = set id }, at } }
-function A.Groups()
-    local c = A.Char()
-    c.groups = c.groups or {}
-    c.nextGroupId = c.nextGroupId or 1
-    return c.groups
-end
-
--- When two sets of a group want the same slot the narrower location wins: later in this list.
-local GROUP_ORDER = { "body", "jewelry", "monster", "back", "oneoff", "mythic" }
-A.GROUP_LOCS = { "body", "jewelry", "monster", "back", "mythic", "oneoff" }   -- as the editor shows them
-
--- sets = { [location] = set id }. Gives the pieces that go on ({ e, u, link, loc }), the notes
--- about slots two sets wanted, and the locations whose set was deleted.
-function A.GroupPieces(picks)
-    local all = A.Sets()
-    local bySlot, lost, gone = {}, {}, {}
-    for _, loc in ipairs(GROUP_ORDER) do
-        local id = picks[loc]
-        local set = id and all[id]
-        if id and not set then gone[#gone + 1] = loc end
-        if set then
-            for _, g in ipairs(set.gear or {}) do
-                local before = bySlot[g.e]
-                if before then
-                    local key = before.set.name .. "\n" .. set.name
-                    lost[key] = lost[key] or { winner = set.name, loser = before.set.name, slots = {} }
-                    table.insert(lost[key].slots, zo_strlower(A.SlotName(g.e)))
-                end
-                bySlot[g.e] = { e = g.e, u = g.u, link = g.link, loc = loc, set = set }
-            end
-        end
-    end
-    local pieces = {}
-    for _, e in ipairs(A.SET_SLOTS) do
-        if bySlot[e] then pieces[#pieces + 1] = bySlot[e] end
-    end
-    local notes = {}
-    for _, l in pairs(lost) do
-        notes[#notes + 1] = zo_strformat("<<1>> and <<2>> both have a piece for: <<3>>. <<1>> wins there.", l.winner, l.loser, table.concat(l.slots, "; "))
-    end
-    table.sort(notes)
-    return pieces, notes, gone
+-- The pieces of a group's sets, and the sets of it that were deleted (their names are gone, so
+-- the count only).
+function A.GroupPieces(group)
+    local live = A.LiveList(group.list)
+    return A.StackPieces(live), #(group.list or {}) - #live
 end
 
 function A.WearGroup(id)
     local group = A.Groups()[id]
     if not group then return end
-    local pieces, _, gone = A.GroupPieces(group.sets)
+    local pieces, gone = A.GroupPieces(group)
     if #pieces == 0 then A.Msg(group.name .. " has no sets with pieces. Press Edit and pick its sets.") return end
-    for _, loc in ipairs(gone) do
-        A.Msg(zo_strformat("<<1>>: the <<2>> set of this group was deleted, so those slots are left as they are.", group.name, A.LocName(loc)))
+    if gone > 0 then
+        A.Msg(zo_strformat("<<1>>: <<2>> of its sets <<3>> deleted, so those slots are left as they are.", group.name, gone, gone == 1 and "was" or "were"))
     end
     local gear = {}
     for i, p in ipairs(pieces) do gear[i] = { e = p.e, u = p.u, link = p.link } end
     Wear(group.name, gear, function()
         local worn = A.Char().wornSets
-        for loc, setId in pairs(group.sets) do
-            if A.Sets()[setId] then worn[loc] = setId end
-        end
+        for _, setId in ipairs(A.LiveList(group.list)) do worn[A.Sets()[setId].kind] = setId end
     end)
 end
 
 -- Where a group's pieces are, in a few words, and whether all of it is on.
 function A.GroupWhere(group, items)
-    local pieces = A.GroupPieces(group.sets)
+    local pieces = A.GroupPieces(group)
     return A.SetWhere({ gear = pieces }, items)
 end
 
@@ -737,11 +806,11 @@ function A.SetMainName(set)
     return best or set.name
 end
 
--- A name for a group from its sets, in the order of the set locations: "LE / PW / Tremor".
-function A.GroupAutoName(picks)
+-- A name for a group from its sets, in order: "LE / PW / Tremor".
+function A.GroupAutoName(list)
     local parts, seen = {}, {}
-    for _, loc in ipairs(A.GROUP_LOCS) do
-        local set = picks[loc] and A.Sets()[picks[loc]]
+    for _, id in ipairs(list or {}) do
+        local set = A.Sets()[id]
         if set then
             local short = A.Abbrev(A.SetMainName(set))
             if short ~= "" and not seen[short] then
@@ -755,53 +824,95 @@ end
 
 function A.GroupSetNames(group)
     local all, names = A.Sets(), {}
-    for _, loc in ipairs(A.GROUP_LOCS) do
-        local id = group.sets[loc]
-        if id then names[#names + 1] = all[id] and all[id].name or "|cFF6B86set deleted|r" end
+    for _, id in ipairs(group.list or {}) do
+        names[#names + 1] = all[id] and all[id].name or "|cFF6B86set deleted|r"
     end
     return names
 end
 
--- The gear sets you have on right now, one per location: { [location] = set id }. The set you
--- put on last for a location first, else any saved set that is fully on.
-function A.SetsOnNow()
-    local items, worn, out = A.OwnedItems(), A.Char().wornSets, {}
-    local names = {}
-    for id, set in pairs(A.Sets()) do
-        local _, on = A.SetWhere(set, items)
-        if on and (not out[set.loc] or worn[set.loc] == id or (worn[set.loc] ~= out[set.loc] and set.name < names[set.loc])) then
-            out[set.loc], names[set.loc] = id, set.name
+-- 2026.12.18.18 (Albert: "make the sets from the gear they are wearing, so the addon will find
+-- the sets and make a set for each of them (if they don't already exist) and assign it to the
+-- build"): the worn pieces, grouped by the game set they belong to (Perfected and plain count as
+-- one, a mythic is a set of its own). A saved set with the same slots and the same pieces is used;
+-- any other gets made, named after its game set. Pieces of no set are left out.
+-- Gives the list of set ids (most pieces first), how many were made and how many were found.
+function A.SetsFromWorn()
+    local all = A.Sets()
+    local bySet, order = {}, {}
+    for _, e in ipairs(A.SET_SLOTS) do
+        local link = GetItemLink(BAG_WORN, e)
+        if link ~= "" then
+            local name = A.PieceInfo(link).set
+            if name then
+                if not bySet[name] then
+                    bySet[name] = { name = name, slots = {}, gear = {} }
+                    order[#order + 1] = name
+                end
+                local b = bySet[name]
+                b.slots[#b.slots + 1] = e
+                b.gear[#b.gear + 1] = { e = e, u = Id64ToString(GetItemUniqueId(BAG_WORN, e)), link = link }
+            end
         end
     end
-    return out
+    table.sort(order, function(a, b)
+        if #bySet[a].gear ~= #bySet[b].gear then return #bySet[a].gear > #bySet[b].gear end
+        return a < b
+    end)
+    local names = {}
+    for _, set in pairs(all) do names[zo_strlower(set.name)] = true end
+    local list, made, found = {}, 0, 0
+    for _, name in ipairs(order) do
+        local b = bySet[name]
+        local key, have = SlotKey(b.slots), nil
+        for id, set in pairs(all) do
+            if not have and SlotKey(A.SetSlots(set)) == key and #(set.gear or {}) == #b.gear then
+                local same = true
+                local mine = {}
+                for _, g in ipairs(set.gear) do mine[g.e] = g end
+                for _, g in ipairs(b.gear) do
+                    local s = mine[g.e]
+                    if not s or (s.u ~= g.u and A.ItemSig(s.link) ~= A.ItemSig(g.link)) then same = false end
+                end
+                if same then have = id end
+            end
+        end
+        if have then
+            found = found + 1
+        else
+            have = A.NewSetId()
+            local kind = A.KindOf(b.slots)
+            local setName = name
+            if names[zo_strlower(setName)] then setName = name .. " " .. zo_strlower(A.KindName(kind)) end
+            local try, n = setName, 1
+            while names[zo_strlower(try)] do
+                n = n + 1
+                try = setName .. " " .. n
+            end
+            names[zo_strlower(try)] = true
+            all[have] = { id = have, name = try, kind = kind, slots = b.slots, gear = b.gear, at = os.time(), tags = {} }
+            made = made + 1
+        end
+        list[#list + 1] = have
+    end
+    return list, made, found
 end
 
 -- The side panel's text for a group.
 function A.GroupText(group)
     local all = A.Sets()
-    local pieces, notes = A.GroupPieces(group.sets)
-    local where = A.GearWhere({ gear = pieces })
+    local where = A.GearWhere({ gear = A.GroupPieces(group) })
     local lines = { group.name, "", "Tags: " .. A.TagText(group) }
-    for _, loc in ipairs(A.GROUP_LOCS) do
-        local id = group.sets[loc]
-        if id then
-            local set = all[id]
-            lines[#lines + 1] = ""
-            if set then
-                lines[#lines + 1] = "|c5CC2FF" .. A.LocName(loc) .. ": " .. set.name .. "|r"
-                for _, p in ipairs(pieces) do
-                    if p.loc == loc then
-                        lines[#lines + 1] = "   " .. A.SlotName(p.e) .. ": " .. A.PieceText(p.link) .. (where[p.e] and ("  " .. where[p.e]) or "")
-                    end
-                end
-            else
-                lines[#lines + 1] = "|c5CC2FF" .. A.LocName(loc) .. ":|r |cFF6B86set deleted|r"
-            end
-        end
-    end
-    if #notes > 0 then
+    for i, id in ipairs(group.list or {}) do
+        local set = all[id]
         lines[#lines + 1] = ""
-        for _, note in ipairs(notes) do lines[#lines + 1] = "|cFFC857" .. note .. "|r" end
+        if set then
+            lines[#lines + 1] = zo_strformat("|c5CC2FFSet <<1>>: <<2>> (<<3>>)|r", i, set.name, A.KindName(set.kind))
+            for _, g in ipairs(set.gear or {}) do
+                lines[#lines + 1] = "   " .. A.SlotName(g.e) .. ": " .. A.PieceText(g.link) .. (where[g.e] and ("  " .. where[g.e]) or "")
+            end
+        else
+            lines[#lines + 1] = zo_strformat("|c5CC2FFSet <<1>>:|r |cFF6B86set deleted|r", i)
+        end
     end
     lines[#lines + 1] = ""
     lines[#lines + 1] = "Wear puts every set of the group on in one go and leaves the other slots alone. Double-click the group to wear it."

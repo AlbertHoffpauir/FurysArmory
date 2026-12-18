@@ -1,4 +1,4 @@
--- Fury's Armory: class skill lines for a build from another class (2026.12.16.08, Albert's go on
+-- Fury's Armory Toolset: class skill lines for a build from another class (2026.12.16.08, Albert's go on
 -- the pick class lines mockup, AH1-AH8 and AI1-AI3).
 --   The game's subclassing rules (its own Skills window says so): a character keeps at least one
 --   line of its own class, and carries at most one line from each other class. So a build with

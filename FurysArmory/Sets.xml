@@ -26,7 +26,7 @@
             </Controls>
         </Control>
 
-        <!-- the set editor: name, location, tags, a piece per slot -->
+        <!-- the set editor: name, slots, tags, a piece per slot -->
         <TopLevelControl name="FurysArmorySetEdit" hidden="true" mouseEnabled="true" movable="true" clampedToScreen="true" tier="HIGH">
             <Dimensions x="760" y="420" />
             <Anchor point="CENTER" />
@@ -46,7 +46,7 @@
             </Controls>
         </TopLevelControl>
 
-        <!-- the group editor (2026.12.15.41): one gear set per set location -->
+        <!-- the set list window (2026.12.18.18): a group's or a variation's gear sets, Set 1, Set 2... -->
         <TopLevelControl name="FurysArmoryGroupEdit" hidden="true" mouseEnabled="true" movable="true" clampedToScreen="true" tier="HIGH">
             <Dimensions x="520" y="460" />
             <Anchor point="CENTER" />
@@ -66,24 +66,5 @@
             </Controls>
         </TopLevelControl>
 
-        <!-- Set locations: which slots belong to which location -->
-        <TopLevelControl name="FurysArmoryLocations" hidden="true" mouseEnabled="true" movable="true" clampedToScreen="true" tier="HIGH">
-            <Dimensions x="420" y="560" />
-            <Anchor point="CENTER" />
-            <Controls>
-                <Backdrop name="$(parent)Bg" edgeColor="FF4A3D99">
-                    <AnchorFill />
-                    <Edge edgeSize="2" />
-                    <OnInitialized>self:SetCenterColor(0.059, 0.055, 0.122, 1)</OnInitialized>
-                </Backdrop>
-                <Label name="$(parent)Title" font="$(ANTIQUE_FONT)|24|soft-shadow-thick" color="ECEAF8" text="Set locations">
-                    <Anchor point="TOPLEFT" offsetX="18" offsetY="12" />
-                </Label>
-                <Button name="$(parent)Close" inherits="ZO_CloseButton">
-                    <Anchor point="TOPRIGHT" offsetX="-12" offsetY="12" />
-                    <OnClicked>FurysArmory.HideLocations()</OnClicked>
-                </Button>
-            </Controls>
-        </TopLevelControl>
     </Controls>
 </GuiXml>

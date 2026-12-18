@@ -1,6 +1,6 @@
--- Fury's Armory: gear storage (2026.12.15.35, Albert: "let's get started on the bank swap
+-- Fury's Armory Toolset: gear storage (2026.12.15.35, Albert: "let's get started on the bank swap
 -- feature ... I will be keeping multiple duplicate sets in the bank").
---   Off until you turn it on (Fury's Armory settings > Gear storage).
+--   Off until you turn it on (Fury's Armory Toolset settings > Gear storage).
 --   A load at your open bank or a house storage chest takes the variation's gear out, puts it on,
 --   and puts back the gear of the variation you just left. Away from the bank, gear in your bag
 --   goes on, and the next time you open the bank or the chest a pop-up asks to finish the rest.
@@ -301,7 +301,7 @@ local function InBagVariation(u, link)
     local sig = A.ItemSig(link)
     local c = A.Char()
     local function Has(var)
-        for _, g in ipairs((var and var.snap and var.snap.gear) or {}) do
+        for _, g in ipairs((var and var.snap and A.VarSnap(var).gear) or {}) do
             if g.u == u or (g.link and A.ItemSig(g.link) == sig) then return true end
         end
         return false
@@ -321,7 +321,7 @@ function A.LeaveList(prevId, before)
     local var = prevId and A.Var(prevId)
     if not var then return out end
     local ids, copies = {}, {}
-    for _, g in ipairs(var.snap.gear or {}) do
+    for _, g in ipairs(A.VarSnap(var).gear or {}) do
         ids[g.u] = true
         copies[A.ItemSig(g.link)] = true
     end
@@ -335,7 +335,7 @@ local function UsedByOther(u, link, id)
     local sig = A.ItemSig(link)
     for otherId, var in pairs(A.Char().vars) do
         if otherId ~= id then
-            for _, g in ipairs(var.snap.gear or {}) do
+            for _, g in ipairs(A.VarSnap(var).gear or {}) do
                 if g.u == u or A.ItemSig(g.link) == sig then return true end
             end
         end
@@ -384,7 +384,7 @@ function A.SkipBack()
     if not p.gear and A.GearPlan then
         local var = p.id and A.Var(p.id)
         local out = 0
-        for _, g in ipairs(var and A.GearPlan(var.snap) or {}) do
+        for _, g in ipairs(var and A.GearPlan(A.VarSnap(var)) or {}) do
             if g.src == "bank" or g.src == "chest" or g.src == "open" then out = out + 1 end
         end
         if out == 0 then A.Char().pending = nil end
@@ -506,9 +506,9 @@ function A.InSaved(u, link)
         return false
     end
     for _, var in pairs(c.vars or {}) do
-        if Holds(var.snap.gear) then return true end
+        if Holds(A.VarSnap(var).gear) then return true end
     end
-    for _, set in pairs(c.sets or {}) do
+    for _, set in pairs(A.Sets()) do
         if Holds(set.gear) then return true end
     end
     return false
@@ -543,7 +543,7 @@ local function BankOpened()
     else
         local var = pending.id and A.Var(pending.id)
         if not var or c.current ~= pending.id then return end
-        target = var.snap
+        target = A.VarSnap(var)
     end
     local out = 0
     for _, p in ipairs(A.GearPlan(target)) do
@@ -593,7 +593,7 @@ local function OnCloseBank()
     A.HideBankSide("bank")
 end
 
--- Only while Fury's Armory and Gear storage are both on. Off means off: no events.
+-- Only while Fury's Armory Toolset and Gear storage are both on. Off means off: no events.
 function A.StorageListen()
     EVENT_MANAGER:UnregisterForEvent(EVENTS, EVENT_OPEN_BANK)
     EVENT_MANAGER:UnregisterForEvent(EVENTS, EVENT_CLOSE_BANK)

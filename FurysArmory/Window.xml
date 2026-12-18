@@ -77,7 +77,7 @@
                     <OnInitialized>self:SetCenterColor(0.059, 0.055, 0.122, 1)</OnInitialized>
                 </Backdrop>
 
-                <Label name="$(parent)Title" font="$(ANTIQUE_FONT)|26|soft-shadow-thick" color="ECEAF8" text="Fury's Armory">
+                <Label name="$(parent)Title" font="$(ANTIQUE_FONT)|26|soft-shadow-thick" color="ECEAF8" text="Fury's Armory Toolset">
                     <Anchor point="TOPLEFT" offsetX="20" offsetY="14" />
                 </Label>
 

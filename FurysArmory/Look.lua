@@ -1,4 +1,4 @@
--- Fury's Armory: your look with each variation (2026.12.15.59, Albert: "it should also be saving
+-- Fury's Armory Toolset: your look with each variation (2026.12.15.59, Albert: "it should also be saving
 -- skill styles and more ... QoL only applies to the base, it won't save skill styles for skills
 -- that aren't there and the base has none of them. Fix it").
 --   Saved with a variation (Save new, Update): the skill style on every skill it has bought,
@@ -96,7 +96,7 @@ end
 
 -- For the side panel: what the look holds.
 function A.LookText(look)
-    if not look then return "Look: not saved (Fury's Armory settings > Look, then Update)." end
+    if not look then return "Look: not saved (Fury's Armory Toolset settings > Look, then Update)." end
     local parts = {}
     if (look.outfit or 0) > 0 then parts[#parts + 1] = "outfit " .. look.outfit end
     if look.title and look.title ~= "" then parts[#parts + 1] = "title " .. look.title end

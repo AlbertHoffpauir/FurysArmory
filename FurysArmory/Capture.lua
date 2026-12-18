@@ -1,4 +1,4 @@
--- Fury's Armory: reading what you have on now (a "snapshot") and comparing two snapshots.
+-- Fury's Armory Toolset: reading what you have on now (a "snapshot") and comparing two snapshots.
 --   A snapshot holds: curse, mundus, every skill you bought (line, skill, rank or morph), both
 --   bars, attribute points, worn gear (by the item's own id, with its link) and the champion bar.
 local A = FurysArmory
@@ -211,7 +211,7 @@ function A.SkillLabel(e)
 end
 
 ------------------------------------------------------------------------------
--- 2026.12.15.48: a character at rest. Everything Fury's Armory keeps for a character (its
+-- 2026.12.15.48: a character at rest. Everything Fury's Armory Toolset keeps for a character (its
 -- variations, gear sets, groups, backups, Undo) is one text, cut into lines, while that character
 -- is not the one you play: c = { who = name, z = { lines } }. The game writes every single value
 -- of a table on its own line behind 40 spaces, so the same data as text is about a tenth the size,

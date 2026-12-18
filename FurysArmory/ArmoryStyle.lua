@@ -1,4 +1,4 @@
--- Fury's Armory: Armory style (moved here from Fury's Quality of Life, 2026.12.16.10).
+-- Fury's Armory Toolset: Armory style (moved here from Fury's Quality of Life, 2026.12.16.10).
 -- Idea from Armory Style Manager by @CyberOnEso, @Dekakaruk and loosej (credited on the ESOUI
 -- page and README only). Our own code, the same code Quality of Life used, tested there.
 --
@@ -13,14 +13,14 @@
 -- hides your pet still keeps that pet.
 -- With their own switches, the armory screen (keyboard) shows "Current build", icons of what the
 -- open build keeps, a lock so it can't be saved over, a sort order and "Suggest a name".
--- Everything here only runs while Fury's Armory is on and the switch for it is on.
+-- Everything here only runs while Fury's Armory Toolset is on and the switch for it is on.
 -- Saved in FurysArmory_SV.style with the same field names Quality of Life used (armoryStyle,
 -- armory[charId][buildIndex], armoryLocks, armoryTimes, armoryLastLoaded...), so the import
 -- from Quality of Life (A.ImportStyle, bottom of this file) is a plain copy.
 
 local A = FurysArmory
 
--- The settings and saved looks. While Fury's Armory is off this answers an empty table, so
+-- The settings and saved looks. While Fury's Armory Toolset is off this answers an empty table, so
 -- every switch reads as off and nothing is written.
 local OFF = {}
 local function S()
@@ -292,7 +292,7 @@ local function MakeLoaded()
         loadedLabel:SetAnchor(TOPLEFT, window, TOPLEFT, 0, 38)
     end
     loadedLabel:SetMouseEnabled(true)
-    A.Theme.Tip(loadedLabel, "Fury's Armory: the armory build you have on now, found by comparing your skills on both bars and your gear (the very same items) with each build. Champion points are not compared. UNK means none of your builds matches what you have on, for example after you changed a skill or a piece of gear by hand. Type /farmory armorycheck to see what differs for each build.")
+    A.Theme.Tip(loadedLabel, "Fury's Armory Toolset: the armory build you have on now, found by comparing your skills on both bars and your gear (the very same items) with each build. Champion points are not compared. UNK means none of your builds matches what you have on, for example after you changed a skill or a piece of gear by hand. Type /farmory armorycheck to see what differs for each build.")
 end
 
 local function OnArmoryShown(_, newState)
@@ -480,9 +480,9 @@ local function MakeParts(control)
     end)
     p.lockTip = function()
         if IsLocked(p.buildIndex) then
-            return "Fury's Armory: this build is locked. Save is turned off for it, so you can't overwrite it by accident. Loading it still works. Click to unlock."
+            return "Fury's Armory Toolset: this build is locked. Save is turned off for it, so you can't overwrite it by accident. Loading it still works. Click to unlock."
         end
-        return "Fury's Armory: lock this build so Save can't overwrite it by accident. Loading it still works. Click again to unlock."
+        return "Fury's Armory Toolset: lock this build so Save can't overwrite it by accident. Loading it still works. Click again to unlock."
     end
     A.Theme.Tip(p.lock, p.lockTip)
 
@@ -499,7 +499,7 @@ local function MakeParts(control)
     p.none:SetMouseEnabled(true)
     p.none:SetText("No look saved yet")
     p.none:SetAnchor(RIGHT, header, RIGHT, -RightReserve(), 0)
-    A.Theme.Tip(p.none, "Fury's Armory: this build has no saved look yet. With \"Save my look with armory builds\" on, save the build once and its look shows here.")
+    A.Theme.Tip(p.none, "Fury's Armory Toolset: this build has no saved look yet. With \"Save my look with armory builds\" on, save the build once and its look shows here.")
 
     parts[control] = p
     return p
@@ -717,7 +717,7 @@ local function MakeSortLabel()
         ShowMenu(self)
     end)
     A.Theme.Tip(sortLabel, function()
-        return "Fury's Armory: click to choose the order your builds are listed in. Now: " .. SortInfo().words .. ". " .. SortInfo().tip ..
+        return "Fury's Armory Toolset: click to choose the order your builds are listed in. Now: " .. SortInfo().words .. ". " .. SortInfo().tip ..
             "\nOnly the list order changes; build numbers and what each build holds stay the same."
     end)
 end
@@ -730,7 +730,7 @@ end
 
 ------------------------------------------------------------------------------
 -- Name suggestions (the keyboard armory build settings dialog)
--- 2026.12.18.12 (Albert): armory slots hold bases in Fury's Armory, so the name says which base:
+-- 2026.12.18.12 (Albert): armory slots hold bases in Fury's Armory Toolset, so the name says which base:
 -- "B1 WW Thief", "B2 Vamp Lady". B and a number, the curse (Clean, Vamp, WW), then the mundus
 -- without "The". A slot already named B<n> keeps its number; otherwise the lowest number no other
 -- slot uses.
@@ -794,7 +794,7 @@ local function MakeNameLink()
         box:SetText(text)
         box:TakeFocus()
     end)
-    A.Theme.Tip(nameLink, "Fury's Armory: fills in a short name made from what this build holds (as last saved): " ..
+    A.Theme.Tip(nameLink, "Fury's Armory Toolset: fills in a short name made from what this build holds (as last saved): " ..
         "role (Tank, Heal or DPS), the classes its slotted skills come from, most used first (Arc, DK, NB, Sorc, Plar, Den, Necro), " ..
         "then up to three gear sets by their common nicknames. " ..
         "Example: Tank Arc/DK/NB Null/Spat/Slime. Parts are dropped from the end to fit the game's name limit. You can still edit it before closing.")
@@ -878,7 +878,7 @@ local function OnUseResult(_, result)
     if lastDid then
         A.Theme.Chat("Armory style: the game refused " .. lastDid .. ".", "style", "imp")
     else
-        A.Theme.Chat("Armory style: the game refused a collectible, but Fury's Armory had not asked for one yet. It came from the game's own Armory or another addon.", "style", "imp")
+        A.Theme.Chat("Armory style: the game refused a collectible, but Fury's Armory Toolset had not asked for one yet. It came from the game's own Armory or another addon.", "style", "imp")
     end
 end
 
@@ -1174,7 +1174,7 @@ local function Summary(style)
         builds, builds == 1 and "" or "s", chars, chars == 1 and "" or "s", locks, #on > 0 and table.concat(on, ", ") or "none")
 end
 
--- Copies Quality of Life's Armory style settings and saved looks over Fury's Armory's own.
+-- Copies Quality of Life's Armory style settings and saved looks over Fury's Armory Toolset's own.
 -- Returns false when there is nothing to copy.
 local function Copy()
     local qsv = QolSaved()
@@ -1200,13 +1200,13 @@ end
 
 local function Imported(title)
     local moved = A.MoveLooks(true)
-    A.Theme.Confirm(title, "Your Armory style settings and saved looks are now in Fury's Armory:\n\n" .. Summary(A.StyleSV()) ..
+    A.Theme.Confirm(title, "Your Armory style settings and saved looks are now in Fury's Armory Toolset:\n\n" .. Summary(A.StyleSV()) ..
         (moved and ("\n\n" .. moved) or "") ..
-        "\n\nQuality of Life no longer does anything with the armory while Fury's Armory is on. Its copy is left as it was: Fury's Armory settings > Armory style > Import from Quality of Life runs this again.",
+        "\n\nQuality of Life no longer does anything with the armory while Fury's Armory Toolset is on. Its copy is left as it was: Fury's Armory Toolset settings > Armory style > Import from Quality of Life runs this again.",
         "Got it", function() end, nil, "info")
 end
 
--- The first time Fury's Armory is on with Quality of Life's Armory style data found: by itself.
+-- The first time Fury's Armory Toolset is on with Quality of Life's Armory style data found: by itself.
 -- Returns true when it showed its pop-up.
 function A.AutoImportStyle()
     if A.SV().styleFrom or not A.IsOn() then return false end
@@ -1217,13 +1217,13 @@ function A.AutoImportStyle()
     return false
 end
 
--- The settings button: asks first, since it replaces what Fury's Armory has now.
+-- The settings button: asks first, since it replaces what Fury's Armory Toolset has now.
 function A.ImportStyle()
     if not QolHasStyle(QolSaved()) then
         A.Theme.Confirm("Import from Quality of Life", "Nothing to bring over: Quality of Life has no Armory style settings or saved looks, or it isn't turned on in your AddOns list at this login.", "Got it", function() end, nil, "info")
         return
     end
-    A.Theme.Confirm("Import from Quality of Life", "Replace Fury's Armory's Armory style settings and saved looks with Quality of Life's copy? Quality of Life's copy is not changed.", "Import", function()
+    A.Theme.Confirm("Import from Quality of Life", "Replace Fury's Armory Toolset's Armory style settings and saved looks with Quality of Life's copy? Quality of Life's copy is not changed.", "Import", function()
         if Copy() then Imported("Brought over from Quality of Life") end
     end)
 end

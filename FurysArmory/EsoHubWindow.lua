@@ -1,4 +1,4 @@
--- Fury's Armory: the Import from ESO-Hub window (2026.12.16.01, EH2).
+-- Fury's Armory Toolset: the Import from ESO-Hub window (2026.12.16.01, EH2).
 --   Paste an ESO-Hub string; the window reads it at once and lists what the build holds, checked
 --   against this character. Nothing is saved until Save as variation; nothing on your character
 --   changes until you load that variation, the same as any variation.

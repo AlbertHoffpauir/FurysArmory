@@ -1,4 +1,4 @@
--- Fury's Armory: the window (/farmory).
+-- Fury's Armory Toolset: the window (/farmory).
 --   Left: your variations, with the base each was saved on. A green dot marks the one you have on
 --   now; variations saved on another base are dimmed. Click a row to see what it holds, double-click
 --   to load it. Right: what the picked variation holds, or your armory backup.
@@ -138,6 +138,7 @@ local ROLE_CHOICES = {
 -- 2026.12.16.15 (AO1): where the picked variation's gear stays when you load another one.
 -- Only with Gear storage and its put back on (nothing is put back otherwise).
 local keepDrop
+local setsBtn   -- 2026.12.18.18: the picked variation's gear sets
 local KEEP_CHOICES = { { id = "bank", label = "Bank" }, { id = "bag", label = "Bag" } }
 
 local function ShowKeep(var, show)
@@ -159,12 +160,13 @@ end
 local function ShowRole(var)
     local show = var ~= nil and not A.SetsPageOn()
     roleDrop:SetHidden(not show)
+    setsBtn:SetHidden(not show)
     ShowKeep(var, show)
     local scroll = win:GetNamedChild("SideScroll")
     local side = win:GetNamedChild("Side")
     scroll:ClearAnchors()
     scroll:SetAnchor(TOPLEFT, side, TOPLEFT, 10, 8)
-    scroll:SetAnchor(BOTTOMRIGHT, side, BOTTOMRIGHT, -4, show and -44 or -8)
+    scroll:SetAnchor(BOTTOMRIGHT, side, BOTTOMRIGHT, -4, show and -80 or -8)
     if not show then return end
     local id = picked
     T().SetDrop(roleDrop, { prefix = "Role: ", choices = ROLE_CHOICES, value = var.snap.role or "none", min = 160,
@@ -212,7 +214,17 @@ local function ShowPicked()
             if parent then head = head .. "Based on " .. parent.name .. ".\n" end
             head = head .. "\n"
         end
-        sideLabel:SetText(var.name .. "\n\n" .. head .. warn .. A.Describe(var.snap, A.StorageOn() and A.GearWhere(var.snap) or nil))
+        -- 2026.12.18.18: the variation's gear sets, then everything with their pieces on top
+        local sets = ""
+        local all = A.Sets()
+        for i, setId in ipairs(var.sets or {}) do
+            local set = all[setId]
+            sets = sets .. (set and zo_strformat("|c5CC2FFSet <<1>>: <<2>> (<<3>>)|r\n", i, set.name, A.KindName(set.kind))
+                                or zo_strformat("|c5CC2FFSet <<1>>:|r |cFF6B86set deleted|r\n", i))
+        end
+        if sets ~= "" then sets = "Gear sets:\n" .. sets .. "\n" end
+        local snap = A.VarSnap(var)
+        sideLabel:SetText(var.name .. "\n\n" .. head .. warn .. sets .. A.Describe(snap, A.StorageOn() and A.GearWhere(snap) or nil))
     else
         sideLabel:SetText("Pick a variation on the left to see what it holds.\n\n"
             .. "To start: put on your skills, bars, attributes, gear and champion bar the way you want them, type a name in the box above the list and press Save new.\n\n"
@@ -228,7 +240,7 @@ end
 
 -- 2026.12.15.36: what the Gear sets page hides while it shows, and the way back
 function A.PageControls()
-    local out = { win:GetNamedChild("Heads"), list, nameBox, search, win:GetNamedChild("Footer"), roleDrop, keepDrop }
+    local out = { win:GetNamedChild("Heads"), list, nameBox, search, win:GetNamedChild("Footer"), roleDrop, keepDrop, setsBtn }
     for _, b in pairs(buttons) do out[#out + 1] = b end
     return out
 end
@@ -252,7 +264,7 @@ function A.RefreshWindow()
     local rows = {}
     local myClass = GetUnitClassId("player")
     for id, var in pairs(Vars()) do
-        local same = A.Same(var.snap, live)
+        local same = A.Same(A.VarSnap(var), live)
         rows[#rows + 1] = { id = id, var = var, same = same, sameBase = A.SameBase(var.snap, live),
                             changed = not same and id == A.Char().current }
     end
@@ -261,7 +273,7 @@ function A.RefreshWindow()
     -- 2026.12.16.02 (SB1): shared builds first, each with its variations under it
     local shared = {}
     for id, var in pairs(A.SharedVars()) do
-        local same = A.Same(var.snap, live)
+        local same = A.Same(A.VarSnap(var), live)
         shared[#shared + 1] = { id = id, var = var, same = same, sameBase = OnItsBase(var.snap, live), shared = true,
                                 otherClass = A.VarClass(var) ~= myClass, changed = not same and id == A.Char().current }
     end
@@ -801,7 +813,7 @@ local function Build()
     built = true
     win = FurysArmoryWindow
     T().Window(win)
-    T().SetTitle(win, "Fury's Armory", A.version)
+    T().SetTitle(win, "Fury's Armory Toolset", A.version)
     -- 2026.12.15.31 (Albert: "no start here button?"): the same title-bar Start here as every Fury addon.
     local start = T().StartButton(win, function() A.ShowWalkthrough() end,
         "New here? A short guide: base and variations, the simple path for your armory slots, your first variations and switching.\n(also /farmory start)")
@@ -810,7 +822,7 @@ local function Build()
     -- 2026.12.15.32 (Albert: "let's get that uniformity by default"): the settings gear and the other
     -- Fury addons' icons in the title bar, like every Fury window.
     local gear = T().Gear(win, close, function() A.OpenSettings() end,
-        "Opens Settings > Addons > Fury's Armory.")
+        "Opens Settings > Addons > Fury's Armory Toolset.")
     T().TitleIcons(win, gear, start)
 
     list = win:GetNamedChild("List")
@@ -833,6 +845,11 @@ local function Build()
     keepDrop:SetHeight(30)
     keepDrop:SetAnchor(LEFT, roleDrop, RIGHT, 8, 0)
     keepDrop:SetHidden(true)
+    setsBtn = T().Button("FurysArmoryWindowVarSets", win, "Gear sets", function() A.ShowVarSets(picked) end,
+        "This variation's gear sets: Set 1, Set 2 and so on, from the one list all your characters share. Their pieces go on over the gear the variation saved. Add a set, make a new one, or make them from what you wear.")
+    setsBtn:SetDimensions(130, 30)
+    setsBtn:SetAnchor(BOTTOMLEFT, win:GetNamedChild("Side"), BOTTOMLEFT, 8, -43)
+    setsBtn:SetHidden(true)
 
     MakeHeads()
     MakeNameBox()

@@ -1,4 +1,4 @@
--- Fury's Armory: the load checklist (2026.12.15.19, Albert: "you choose your variation and a check
+-- Fury's Armory Toolset: the load checklist (2026.12.15.19, Albert: "you choose your variation and a check
 -- list pops up with the steps needed filled in").
 --   Every load opens it. One line per step in the order they happen: Armory, Curse, Mundus,
 --   Champion points, Skills and bars, Gear, Attributes. Steps already done tick themselves; the
@@ -86,6 +86,8 @@ local RIGHT = WIDTH - 16 - 40
 -- changes, and otherwise every 10 seconds as a safety net.
 local CAPTURE_EVERY = 10
 local GUILD_HALL_OWNER, GUILD_HALL_HOUSE = "@Furyous", 129   -- nUber Guild Hall
+-- 2026.12.18.17 (Albert): visit the hall the way the game's own house link does. JumpToSpecificHouse
+-- is for other people's houses; for your own the game uses RequestJumpToHouse. VisitHouse picks the right one.
 
 local function Clean(text) return zo_strformat("<<1>>", text or "") end
 
@@ -306,7 +308,7 @@ local function Evaluate(target, live)
 
     -- role (2026.12.15.58)
     if not target.role then
-        st.role = { state = "skip", how = "No role saved. Pick one for it in the Fury's Armory window, or press Update." }
+        st.role = { state = "skip", how = "No role saved. Pick one for it in the Fury's Armory Toolset window, or press Update." }
     elseif GetSelectedLFGRole() == target.role then
         st.role = { state = "done", how = "You are " .. A.RoleName(target.role) .. "." }
     elseif CanUpdateSelectedLFGRole() then
@@ -397,7 +399,7 @@ local function Build()
         end)
     end
     travelBtn = T().Button("FurysArmoryChecklistTravel", win, "Travel to nUber Guild Hall", function()
-        JumpToSpecificHouse(GUILD_HALL_OWNER, GUILD_HALL_HOUSE)
+        HOUSING_SOCIAL_MANAGER:VisitHouse(GUILD_HALL_HOUSE, GUILD_HALL_OWNER)
     end, "Travels to Fury's guild hall. It has every mundus stone.")
     travelBtn:SetWidth(220)
     travelBtn:SetAnchor(TOPRIGHT, rows.mundus.box, TOPLEFT, RIGHT, -4)
@@ -576,7 +578,7 @@ function A.RefreshChecklist(fast)
     if fast or not st or signs ~= lastSigns or now - lastLook >= CAPTURE_EVERY then
         lastSigns = signs
         local live = A.Capture()
-        st = Evaluate(var.snap, live)
+        st = Evaluate(A.VarSnap(var), live)
         lastLook = now
         -- 2026.12.17.08: the armory step waits on an armory build: your armory assistant can help
         st.helper = st.armory.state == "todo" and st.armorySlot ~= nil and A.ArmoryHelperOwned() ~= nil
@@ -594,7 +596,7 @@ function A.RefreshChecklist(fast)
         if st.baseOk and not st.cpWait and not started and not finished and not InStore() and not A.IsLoading() and not IsUnitInCombat("player") then
             A.Load(targetId, skip, startGear)
             started = A.IsLoading() or finished
-            st = Evaluate(var.snap, A.Capture())
+            st = Evaluate(A.VarSnap(var), A.Capture())
         end
     end
     local all = Draw()

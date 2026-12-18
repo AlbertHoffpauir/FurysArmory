@@ -1,4 +1,4 @@
--- Fury's Armory: bases (2026.12.14.11, Albert; champion stars 2026.12.15.02).
+-- Fury's Armory Toolset: bases (2026.12.14.11, Albert; champion stars 2026.12.15.02).
 --   A base is a curse and mundus pair. Clean needs no armory slot (the Crown Store cure is free and
 --   any mundus stone sets the mundus), so only Vampire and Werewolf bases take a slot.
 --   - A.ArmoryBases(): what your armory slots hold now, read fresh each time.
@@ -147,7 +147,7 @@ end
 -- Loading it at the armory gives every point back unspent (free), and a load spends them on what
 -- the variation needs (free). Only removing points costs gold.
 function A.ZeroBaseAdvice()
-    return zo_strformat("Save every base at the armory with no champion points spent (a new character starts that way; otherwise one Redistribute, <<1>> gold, before you save it). Loading a base then gives you every point back unspent, for free, and Fury's Armory spends them on the stars each variation uses, also free. After that setup: no champion point respec fees, ever. To change to a variation with other stars, load its base at the armory again first.",
+    return zo_strformat("Save every base at the armory with no champion points spent (a new character starts that way; otherwise one Redistribute, <<1>> gold, before you save it). Loading a base then gives you every point back unspent, for free, and Fury's Armory Toolset spends them on the stars each variation uses, also free. After that setup: no champion point respec fees, ever. To change to a variation with other stars, load its base at the armory again first.",
         ZO_CommaDelimitNumber(GetChampionRespecCost()))
 end
 

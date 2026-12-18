@@ -1,4 +1,4 @@
--- Fury's Armory: the quickslot wheel with each variation (2026.12.15.59, Albert: "quick slots
+-- Fury's Armory Toolset: the quickslot wheel with each variation (2026.12.15.59, Albert: "quick slots
 -- too, tanks have much different quick slots than DPS but they might use the same base").
 --   Save new and Update keep what sits in each quickslot (potions, food, mementos, anything the
 --   wheel holds). Loading the variation puts the same things back in the same slots: an item is
@@ -50,7 +50,7 @@ function A.QuickKey(quick)
 end
 
 function A.QuickText(quick)
-    if not quick then return "Quickslots: not saved (Fury's Armory settings > Quickslots, then Update)." end
+    if not quick then return "Quickslots: not saved (Fury's Armory Toolset settings > Quickslots, then Update)." end
     local names = {}
     for i = 1, ACTION_BAR_UTILITY_BAR_SIZE do
         local q = quick[i]

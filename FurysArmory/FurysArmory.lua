@@ -1,4 +1,5 @@
--- Fury's Armory (alpha 1, 2026.12.16.16)
+-- Fury's Armory Toolset (was Fury's Armory; renamed 2026.12.18.16, Albert: "Fury's armory is too confusing with the game's armory").
+-- Folder, saved data (FurysArmory_SV), globals and /farmory stay the same, so nobody loses anything.
 --   The game's armory keeps only what nothing else can change: your curse and your mundus (the
 --   "base"). Everything else is a "variation" kept by this addon: skills and morphs, both bars,
 --   attributes, gear and the champion bar. Loading a variation uses the game's own free respec.
@@ -9,7 +10,7 @@
 
 FurysArmory = {
     name    = "FurysArmory",
-    version = "2026.12.18.15",
+    version = "2026.12.18.18",
 }
 local A = FurysArmory
 local sv
@@ -71,7 +72,7 @@ local function Slash(args)
     end
 end
 
--- Only while Fury's Armory is on: remembers the armory build you load last, so "Save new" can
+-- Only while Fury's Armory Toolset is on: remembers the armory build you load last, so "Save new" can
 -- offer its name. Off means off: no events at all.
 function A.Listen(on)
     local name = A.name .. "Restore"
@@ -146,8 +147,8 @@ local function OnLoaded(_, name)
     A.Theme.Slash(Slash, "/furyarmory", "/farmory")
     A.InitSettings()
     A.Listen(A.IsOn())
-    -- 2026.12.17.26: a key in Controls > Keybindings > Fury's Armory
-    ZO_CreateStringId("SI_BINDING_NAME_FURYSARMORY_WINDOW", "Open/close Fury's Armory")
+    -- 2026.12.17.26: a key in Controls > Keybindings > Fury's Armory Toolset
+    ZO_CreateStringId("SI_BINDING_NAME_FURYSARMORY_WINDOW", "Open/close Fury's Armory Toolset")
 end
 
 -- The key does what the Fury menu entry does: the window when the addon is on, else its settings.
