@@ -429,8 +429,7 @@ local function Signs()
         for d = 1, GetNumChampionDisciplines() do parts[#parts + 1] = GetNumUnspentChampionPoints(GetChampionDisciplineId(d)) end
     end
     for _, e in ipairs(A.GEAR) do
-        local id = GetItemUniqueId(BAG_WORN, e)
-        parts[#parts + 1] = id and Id64ToString(id) or "-"
+        parts[#parts + 1] = Id64ToString(GetItemUniqueId(BAG_WORN, e))
     end
     return table.concat(parts, "|")
 end
