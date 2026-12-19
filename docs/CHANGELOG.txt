@@ -1,3 +1,6 @@
+2026.12.19.15
+- Side window at the bank and inventory: the "Full window" button no longer sits on top of the title. The window is a little wider and you can now drag any edge or corner to make it bigger; the size is remembered. Long names get the extra room.
+
 2026.12.19.14
 - New: icon view of a variation. The side panel shows both skill bars as the game's skill icons (the ultimate with a gold edge), the champion bar by tree, and your gear in two columns with each piece's set and where it is, plus how many pieces of each set. Hover any icon for the game's own tooltip. A View drop-down above the side panel switches between Icons and Text; your pick is remembered.
 - Scribed skills: the side panel lists only the scribed skills on the variation's bars. "Show all scribed skills" shows the rest.

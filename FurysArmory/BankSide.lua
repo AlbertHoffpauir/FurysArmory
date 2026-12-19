@@ -11,7 +11,7 @@ local A = FurysArmory
 
 local ROW_TYPE, ROW_H = 1, 26
 local GROUP_TYPE, GROUP_H = 2, 26
-local win, built, list, search, showDrop, detail
+local win, built, list, search, showDrop, detail, resize
 local buttons = {}
 local picked = {}   -- the picked id, by what is shown
 
@@ -356,6 +356,7 @@ local function Build()
     search = T().SearchBox("FurysArmoryBankSearch", win, 318, GetString(FURYSARMORY_SEARCH), function() A.RefreshBankSide() end,
         GetString(FURYSARMORY_TYPE_PART_OF_A_NAME_TO))
     search:SetAnchor(TOPLEFT, win, TOPLEFT, 16, 88)
+    search:SetAnchor(TOPRIGHT, win, TOPRIGHT, -16, 88)   -- 2026.12.19.15: grows with the window
     list = win:GetNamedChild("List")
     ZO_ScrollList_AddDataType(list, ROW_TYPE, "FurysArmoryBankRow", ROW_H, SetupRow)
     ZO_ScrollList_AddDataType(list, GROUP_TYPE, "FurysArmoryBankGroup", GROUP_H, SetupGroup)
@@ -372,8 +373,18 @@ local function Build()
     buttons.Full = T().Button("FurysArmoryBankFull", win, GetString(FURYSARMORY_FULL_WINDOW), function() A.ToggleWindow() end,
         GetString(FURYSARMORY_OPENS_THE_WHOLE_FURY_S_ARMORY))
     buttons.Full:SetDimensions(116, 26)
+    T().FitButton(buttons.Full, 116)   -- 2026.12.19.15: room for the word in every language
     buttons.Full:SetAnchor(TOPRIGHT, win, TOPRIGHT, -44, 11)
     T().SkinAll(win)
+    -- 2026.12.19.15 (Voracity: "Full window" sat on the title, no way to resize): 440 wide so the
+    -- title and the button both fit, and any edge or corner drags it bigger. The size is kept.
+    resize = T().Resizable(win, {
+        minW = 440, minH = 600,
+        get = function() return A.SV().sideSize end,
+        save = function(w, h) A.SV().sideSize = { w = w, h = h } end,
+        moved = function() A.BankSideMoved() end,
+        onSize = function() if not win:IsHidden() then A.RefreshBankSide() end end,
+    })
 end
 
 local function Open(where)
@@ -386,6 +397,7 @@ local function Open(where)
     else
         win:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, 30, 140)
     end
+    resize:Fit()
     win:SetHidden(false)
     A.RefreshBankSide()
 end
