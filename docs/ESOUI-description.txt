@@ -185,7 +185,7 @@ One build for all your characters, on every account on this PC.
 [*]Made on another class? A pop-up says which class skills are left off and which gear was found.
 [*]Change it on another character and click [B]Save new[/B]: it becomes that character's own variation of it.
 [*][B]Update[/B] on a shared build asks first, because every character gets the change.
-[*][B]Unshare[/B] moves it back into one character's list.
+[*][B]Unshare[/B] moves it back to the character that shared it.
 [*]A [B]Class[/B] column shows what each build was made on.
 [/LIST]
 [SIZE="4"][FONT="Georgia"][COLOR="#5CC2FF"][B]ESO-Hub builds[/B][/COLOR][/FONT][/SIZE]

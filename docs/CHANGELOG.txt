@@ -1,3 +1,6 @@
+2026.12.19.01
+- Fix: Unshare moves a shared build back to the character that shared it, and the pop-up names that character. Before, it went to the character you were on, so an Arcanist build unshared on a Nightblade landed on the Nightblade.
+
 2026.12.18.23
 - New name: Fury's Armory is now Fury's Armory Toolset, so it can't be mixed up with the game's own armory. Folder, saved data and /farmory stay the same, so nothing of yours moves.
 - New: universal gear sets. A gear set is now shared by every character on your account, in one A to Z list. Make a set once and give it to any variation on any character. New set asks what kind first: Armor (chest, hands, waist, legs, feet), Jewelry (neck, both rings and the weapons), Monster (head and shoulders) or Custom (pick any of the 14 slots). A variation stacks its sets (Set 1, Set 2...) with an A to Z list and search to add one. A set that uses a slot an earlier set already fills can't be added, and says why. Groups are one shared list too. Your old sets and groups move over by themselves (a set with the same slots as a kind gets that kind, the rest are Custom).

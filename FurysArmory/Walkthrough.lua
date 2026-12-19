@@ -202,7 +202,7 @@ end
 local function StepShare()
     return { title = "Share builds and use ESO-Hub",
         controls = {
-            Box("Pick a variation and click Share. Now every character on every account on this PC can load it. Each character uses its own copies of the gear. Unshare moves it back.", nil, "Shared builds"),
+            Box("Pick a variation and click Share. Now every character on every account on this PC can load it. Each character uses its own copies of the gear. Unshare moves it back to the character that shared it.", nil, "Shared builds"),
             Box("On ESO-Hub, click Copy to Clipboard under Addon Export. In Fury's Armory Toolset, click ESO-Hub at the top and paste it. You see what the build holds, checked against your character. Save as variation adds it. Nothing changes until you load it.", nil, "ESO-Hub builds"),
             Text("You can also send a variation the other way: Open on ESO-Hub fills in ESO-Hub's build editor (the game asks first)."),
             OpenWindow(),

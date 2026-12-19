@@ -637,7 +637,7 @@ local BUTTONS = {
     end,
       tip = function()
           if picked and A.IsSharedId(picked) then
-              return "Moves the picked shared build into the list of the character you are on. Your other characters stop seeing it. Variations saved under it stay shared. Asks first."
+              return "Moves the picked shared build back to the list of the character that shared it. Your other characters stop seeing it. Variations saved under it stay shared. Asks first."
           end
           return "Moves the picked variation to \"Shared with all characters\": every character on every account on this PC can load it, on the base it was made on (the load checklist can skip that). Its gear is found by description, so each character uses its own copies. Asks first."
       end },

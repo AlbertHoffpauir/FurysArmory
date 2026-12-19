@@ -92,7 +92,8 @@ function A.ShareVar(id, done)
         "Share", function()
             local n = NewSharedId()
             A.Shared().vars[n] = { name = var.name, snap = A.ToShared(var.snap), at = os.time(), class = GetUnitClassId("player"),
-                                   who = GetUnitName("player"), fav = var.fav, bag = var.keep == "bag" or nil, sets = var.sets }   -- 2026.12.18.18: its gear sets come along
+                                   who = GetUnitName("player"), from = GetCurrentCharacterId(),   -- 2026.12.19.01: Unshare sends it back here
+                                   fav = var.fav, bag = var.keep == "bag" or nil, sets = var.sets }   -- 2026.12.18.18: its gear sets come along
             c.vars[id] = nil
             if c.current == id then c.current = "s" .. n end
             A.Msg(var.name .. " is shared with all your characters now.")
@@ -100,9 +101,25 @@ function A.ShareVar(id, done)
         end)
 end
 
--- 2026.12.16.09 (Albert: "how do I stop sharing a build?"): Unshare moves a shared build into the
--- list of the character you are on. It still loads on any base with gear found by description.
+-- 2026.12.16.09 (Albert: "how do I stop sharing a build?"): Unshare moves a shared build into one
+-- character's own list. It still loads on any base with gear found by description.
 -- Variations saved under it stay shared and move up a level, as with Delete.
+-- 2026.12.19.01 (Albert lost two Arcanist builds: unshared on his Nightblade, they landed there and
+-- looked like clutter): it goes back to the character that shared or made it (var.from; older
+-- builds: the character named in var.who), and the pop-up names that character. Only when that
+-- character can't be found does it go to the one you are on.
+local function HomeOf(var)
+    local chars = A.SV().chars or {}
+    if var.from and chars[var.from] then return var.from end
+    if var.who and var.who ~= "" then
+        local low = zo_strlower(Clean(var.who))
+        for charId, c in pairs(chars) do
+            if c.who and zo_strlower(Clean(c.who)) == low then return charId end
+        end
+    end
+    return GetCurrentCharacterId()
+end
+
 function A.UnshareVar(id, done)
     local var = A.Var(id)
     if not var or not A.IsSharedId(id) then return end
@@ -112,10 +129,17 @@ function A.UnshareVar(id, done)
         if other.parent == n then kids[#kids + 1] = other.name end
     end
     table.sort(kids)
-    local text = "Move " .. var.name .. " to " .. Clean(GetUnitName("player")) .. "'s own list? Your other characters won't see it any more. It still loads on the base it was made on, with its gear found by description."
+    local home = HomeOf(var)
+    local mine = home == GetCurrentCharacterId()
+    local homeName = mine and Clean(GetUnitName("player")) or Clean(A.SV().chars[home].who or var.who or "?")
+    local text = "Move " .. var.name .. " back to " .. homeName .. "'s own list? Your other characters won't see it any more. It still loads on the base it was made on, with its gear found by description."
+    if not mine then text = text .. "\n\nYou are on " .. Clean(GetUnitName("player")) .. ": it leaves this character's list and shows on " .. homeName .. " the next time you log in there." end
     if #kids > 0 then text = text .. "\n\nIts variations stay shared and move up a level: " .. table.concat(kids, ", ") .. "." end
     T().Confirm("Unshare " .. var.name, text, "Unshare", function()
-        local c = A.Char()
+        local c = mine and A.Char() or A.SV().chars[home]
+        A.Wake(c)
+        c.vars = c.vars or {}
+        c.nextId = c.nextId or 1
         for _, other in pairs(A.Shared().vars) do
             if other.parent == n then other.parent = nil end
         end
@@ -124,9 +148,10 @@ function A.UnshareVar(id, done)
         c.vars[own] = { name = var.name, snap = var.snap, at = var.at or os.time(), class = var.class, fav = var.fav,
                          keep = A.KeepBag(id) and "bag" or nil, sets = var.sets }
         A.Shared().vars[n] = nil
-        if c.current == id then c.current = own end
-        A.Msg(var.name .. " is in " .. Clean(GetUnitName("player")) .. "'s own list now.")
-        if done then done(own) end
+        local me = A.Char()
+        if me.current == id then me.current = mine and own or nil end
+        A.Msg(var.name .. " is in " .. homeName .. "'s own list now.")
+        if done then done(mine and own or nil) end
     end)
 end
 
@@ -150,7 +175,7 @@ function A.SharedSaveNew(parentId, typed, done)
             if A.QuickOn() then snap.quick = A.QuickCapture() end
             local n = NewSharedId()
             A.Shared().vars[n] = { name = name, snap = A.ToShared(snap), at = os.time(), class = GetUnitClassId("player"),
-                                   who = GetUnitName("player"), parent = tonumber(topId:sub(2)), bag = true }
+                                   who = GetUnitName("player"), from = GetCurrentCharacterId(), parent = tonumber(topId:sub(2)), bag = true }
             A.Char().current = "s" .. n
             A.Msg("Saved " .. name .. " under " .. top.name .. ".")
             if done then done("s" .. n) end
