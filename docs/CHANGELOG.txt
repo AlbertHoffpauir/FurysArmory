@@ -1,3 +1,6 @@
+2026.12.19.12
+- Other languages: the mythic drop-down on the Sets and Groups tabs no longer sticks out past the window when the mythic has a long name (its text gets smaller instead). The Sets column on the Groups tab fits in Russian, French and Spanish. The Russian and Spanish words on the Copy backup button no longer read as "copy copy". English is unchanged.
+
 2026.12.19.11
 - Other languages: "Bank", the Group and Sets headings and "groups" on the Groups tab were still in English. Counts read better in Russian. Button words that were too long for their button now get a smaller size instead of being cut off (needs LibFury 2026.12.19.04). The hint in the name box is shorter. English is unchanged.
 

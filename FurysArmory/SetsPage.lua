@@ -116,6 +116,7 @@ local function UpdateButtons()
     locDrop:SetHidden(mode == "groups")
 end
 
+local MYTHIC_MAX_W = 366   -- window 1010 wide, the button starts at 628, 16 margin
 local function FillMythic()
     local mythics = A.Mythics()
     local at, worn = A.WornMythic()
@@ -129,6 +130,9 @@ local function FillMythic()
         onPick = function(id)
             if id == "none" then A.MythicOff() else A.WearMythic(mythics[id]) end
         end })
+    -- 2026.12.19.12: a long mythic name (Russian) made the button stick out of the window. Cap it at the
+    -- room to the window's right edge; LibFury then draws the text smaller to fit.
+    if mythicDrop:GetWidth() > MYTHIC_MAX_W then mythicDrop:SetWidth(MYTHIC_MAX_W) end
 end
 
 -- force: draw the side panel too, even when it shows something else (an armory backup).
@@ -145,7 +149,7 @@ function A.RefreshSets(force)
             if on then onNow[#onNow + 1] = set.name end
             local names = A.GroupSetNames(set)
             rows[#rows + 1] = { mode = mode, id = id, name = set.name, tags = set.tags or {}, where = where, on = on,
-                                locText = zo_strformat(GetString(FURYSARMORY_COUNT_WORDS), #names, #names == 1 and (GetString(FURYSARMORY_SET_4)) or GetString(FURYSARMORY_SETS)),
+                                locText = zo_strformat(GetString(FURYSARMORY_COUNT_WORDS), #names, #names == 1 and (GetString(FURYSARMORY_SET_SHORT)) or GetString(FURYSARMORY_SETS_SHORT)),
                                 words = table.concat(names, " "), names = names }
         else
             local where, on = A.SetWhere(set, items)
