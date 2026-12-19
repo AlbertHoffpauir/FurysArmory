@@ -25,7 +25,7 @@ local function InStore() return SCENE_MANAGER:IsShowing("market") end
 -- 2026.12.17.08 (Albert: "check for armory assistant ... an option to auto summon it and put a
 -- button to summon it on that part of the checklist like banker")
 local helperBtn, helperCalled
-local bankerCalled   -- 2026.12.19.03 (Albert: "let's get it to auto summon the banker too")
+local bankerCalled, bankerTries = false, 0   -- 2026.12.19.03 (Albert: "let's get it to auto summon the banker too")
 
 -- Your armory assistant (an assistant collectible that names the armory), or nil.
 function A.ArmoryHelperOwned()
@@ -604,11 +604,21 @@ function A.RefreshChecklist(fast)
         -- 2026.12.19.03: gear waits on the bank (taking it out or putting it back): call the banker
         -- assistant once each time the Gear step starts waiting, but not while the armory step still
         -- wants the armory assistant (only one assistant can be out)
+        -- 2026.12.19.06 (Albert: stuck at "Summon banker assistant", no banker): right after the
+        -- armory the game can turn the call down without a word, so look again 4 s later and call
+        -- once more if the banker isn't out (up to 5 calls per wait)
         if not st.banker then
-            bankerCalled = false
-        elseif A.SV().autoBanker and not bankerCalled and not st.helper and not IsUnitInCombat("player") then
+            bankerCalled, bankerTries = false, 0
+        elseif A.SV().autoBanker and not st.helper and not IsUnitInCombat("player") then
             local id = A.BankerOwned()
-            bankerCalled = id ~= nil and A.CallAssistant(id, true)
+            local out = id and GetActiveCollectibleByType(COLLECTIBLE_CATEGORY_TYPE_ASSISTANT, GAMEPLAY_ACTOR_CATEGORY_PLAYER) == id
+            local nowMs = GetGameTimeMilliseconds()
+            if id and not out and bankerTries < 5 and (not bankerCalled or nowMs - bankerCalled >= 4000) then
+                if A.CallAssistant(id, true) then
+                    bankerCalled, bankerTries = nowMs, bankerTries + 1
+                    zo_callLater(function() A.RefreshChecklist(true) end, 4100)
+                end
+            end
         end
         -- 2026.12.17.05: the cure step is up: the store opens to it once
         if st.cure and not cureShown and not started and not IsUnitInCombat("player") then
@@ -659,7 +669,7 @@ function A.ShowChecklist(id)
     if not var then return end
     Build()
     targetId, started, finished, lastNotes, closeAt, st = id, false, false, nil, nil, nil
-    skip, cureShown, helperCalled, bankerCalled, open = {}, false, false, false, true
+    skip, cureShown, helperCalled, bankerCalled, bankerTries, open = {}, false, false, false, 0, true
     -- 2026.12.18.07 (Albert: Werewolf DPS gear set to Keep in Bank stayed in the bag after loading
     -- a tank on another base): the armory restore for the base swaps your gear before the load
     -- starts, so the gear you had on is read now, while it is still on.

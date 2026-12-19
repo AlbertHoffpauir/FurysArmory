@@ -1,5 +1,5 @@
-2026.12.19.04
-- Fix: the banker assistant called right after the armory assistant got the game's "not ready yet". It now waits out the assistant cooldown and comes out then. The Summon buttons say how many seconds are left.
+2026.12.19.06
+- Fix: the banker assistant called right after the armory gave the game's "not ready yet", or did not come out at all. It now waits out the assistant cooldown (and says so in chat), checks a few seconds later that the banker is out, and calls again if not. The Summon buttons say how many seconds are left.
 
 2026.12.19.03
 - New: "Summon my banker assistant" (settings, next to Summon my armory assistant; off until you turn it on). When the load checklist's Gear step waits on your bank, to take gear out or put gear you took off back, your banker assistant is called so you only have to talk to it.
