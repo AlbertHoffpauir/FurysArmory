@@ -662,21 +662,46 @@ end
 
 function A.AutoBaseOn() return A.IsOn() and A.SV().autoBase == true end
 
-local autoSlot
+local autoSlot, autoTries
 local AUTO_EVENT = A.name .. "AutoBase"
+-- 2026.12.19.02 (Albert: "You are busy" on the first armory open, fine after closing and opening it
+-- again): right as the armory first opens the game is still busy with the interaction, so the load
+-- waits a moment, and a "busy" answer is tried again by itself (the game's failed pop-up is closed).
+local AUTO_WAIT_MS, AUTO_RETRY_MS, AUTO_TRIES = 800, 1000, 4
+
+local function AutoRestore()
+    if not ARMORY_KEYBOARD_FRAGMENT:IsShowing() or IsUnitInCombat("player") then autoSlot = nil return end
+    local slot = A.ArmoryWant()
+    if not slot then autoSlot = nil return end
+    if ZO_ARMORY_MANAGER:IsBuildOperationInProgress() then
+        zo_callLater(AutoRestore, AUTO_RETRY_MS)
+        return
+    end
+    autoTries = autoTries + 1
+    if autoTries == 1 then
+        local var = A.Var(targetId)
+        A.Msg(zo_strformat("Loading armory build <<1>> for <<2>>.", GetArmoryBuildName(slot), var and var.name or ""))
+    end
+    autoSlot = slot
+    RestoreArmoryBuild(slot)
+end
 
 local function OnArmoryShown(_, newState)
-    if newState ~= SCENE_FRAGMENT_SHOWN then return end
-    local slot = A.ArmoryWant()
-    if not slot or ZO_ARMORY_MANAGER:IsBuildOperationInProgress() or IsUnitInCombat("player") then return end
-    autoSlot = slot
-    local var = A.Var(targetId)
-    A.Msg(zo_strformat("Loading armory build <<1>> for <<2>>.", GetArmoryBuildName(slot), var and var.name or ""))
-    RestoreArmoryBuild(slot)
+    if newState ~= SCENE_FRAGMENT_SHOWN or autoSlot then return end
+    if not A.ArmoryWant() then return end
+    autoSlot, autoTries = A.ArmoryWant(), 0
+    zo_callLater(AutoRestore, AUTO_WAIT_MS)
 end
 
 local function OnRestored(_, result, buildIndex)
     if buildIndex ~= autoSlot then return end
+    if result == ARMORY_BUILD_RESTORE_RESULT_BUSY and autoTries < AUTO_TRIES then
+        -- the game shows its "Equip failed" pop-up from the same event: close it and try again
+        ZO_Dialogs_ReleaseDialog("ARMORY_BUILD_RESTORE_FAILED_DIALOG")
+        zo_callLater(function() ZO_Dialogs_ReleaseDialog("ARMORY_BUILD_RESTORE_FAILED_DIALOG") end, 100)
+        zo_callLater(AutoRestore, AUTO_RETRY_MS)
+        return
+    end
     autoSlot = nil
     if result == ARMORY_BUILD_RESTORE_RESULT_SUCCESS then
         -- the game's "Build Equipped" pop-up opens right after this event (or after another pop-up

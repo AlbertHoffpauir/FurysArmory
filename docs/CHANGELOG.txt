@@ -1,3 +1,6 @@
+2026.12.19.02
+- Fix: "Auto load the base at the armory" got the game's "Equip failed: You are busy" the first time you opened the armory (it worked after closing and opening it again). It now waits a moment after the armory opens, and if the game still says busy it closes that pop-up and tries again by itself.
+
 2026.12.19.01
 - Fix: Unshare moves a shared build back to the character that shared it, and the pop-up names that character. Before, it went to the character you were on, so an Arcanist build unshared on a Nightblade landed on the Nightblade.
 
