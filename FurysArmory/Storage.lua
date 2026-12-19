@@ -1,6 +1,6 @@
--- Fury's Armory: gear storage (2026.12.15.35, Albert: "let's get started on the bank swap
+-- Fury's Armory Toolset: gear storage (2026.12.15.35, Albert: "let's get started on the bank swap
 -- feature ... I will be keeping multiple duplicate sets in the bank").
---   Off until you turn it on (Fury's Armory settings > Gear storage).
+--   Off until you turn it on (Fury's Armory Toolset settings > Gear storage).
 --   A load at your open bank or a house storage chest takes the variation's gear out, puts it on,
 --   and puts back the gear of the variation you just left. Away from the bank, gear in your bag
 --   goes on, and the next time you open the bank or the chest a pop-up asks to finish the rest.
@@ -267,9 +267,17 @@ end
 -- variation says where its gear stays when you load another one: the bank (put back, the
 -- default) or your bag. Own variations keep it on the variation (var.keep = "bag"); shared
 -- builds per character (c.keepBag[id]), since each character keeps its own copies.
+-- 2026.12.18.15 (Albert: "Everything defaults to bag unless the user choses bank"): new variations
+-- are saved with keep = "bag"; a shared build made from now on carries bag = true, the default for
+-- every character that hasn't picked (c.keepBag[id] = true or false). Older ones keep their setting.
 function A.KeepBag(id)
     if id == nil then return false end
-    if A.IsSharedId(id) then return (A.Char().keepBag or {})[id] == true end
+    if A.IsSharedId(id) then
+        local pick = (A.Char().keepBag or {})[id]
+        if pick ~= nil then return pick end
+        local var = A.Var(id)
+        return var ~= nil and var.bag == true
+    end
     local var = A.Char().vars[id]
     return var ~= nil and var.keep == "bag"
 end
@@ -278,7 +286,9 @@ function A.SetKeepBag(id, on)
     if A.IsSharedId(id) then
         local c = A.Char()
         c.keepBag = c.keepBag or {}
-        c.keepBag[id] = on or nil
+        local var = A.Var(id)
+        local default = var ~= nil and var.bag == true
+        if on == default then c.keepBag[id] = nil else c.keepBag[id] = on == true end
         if not next(c.keepBag) then c.keepBag = nil end
         return
     end
@@ -291,7 +301,7 @@ local function InBagVariation(u, link)
     local sig = A.ItemSig(link)
     local c = A.Char()
     local function Has(var)
-        for _, g in ipairs((var and var.snap and var.snap.gear) or {}) do
+        for _, g in ipairs((var and var.snap and A.VarSnap(var).gear) or {}) do
             if g.u == u or (g.link and A.ItemSig(g.link) == sig) then return true end
         end
         return false
@@ -299,8 +309,8 @@ local function InBagVariation(u, link)
     for _, var in pairs(c.vars) do
         if var.keep == "bag" and Has(var) then return true end
     end
-    for id in pairs(c.keepBag or {}) do
-        if Has(A.Var(id)) then return true end
+    for n in pairs(A.Shared().vars) do
+        if A.KeepBag("s" .. n) and Has(A.Var("s" .. n)) then return true end
     end
     return false
 end
@@ -311,7 +321,7 @@ function A.LeaveList(prevId, before)
     local var = prevId and A.Var(prevId)
     if not var then return out end
     local ids, copies = {}, {}
-    for _, g in ipairs(var.snap.gear or {}) do
+    for _, g in ipairs(A.VarSnap(var).gear or {}) do
         ids[g.u] = true
         copies[A.ItemSig(g.link)] = true
     end
@@ -325,7 +335,7 @@ local function UsedByOther(u, link, id)
     local sig = A.ItemSig(link)
     for otherId, var in pairs(A.Char().vars) do
         if otherId ~= id then
-            for _, g in ipairs(var.snap.gear or {}) do
+            for _, g in ipairs(A.VarSnap(var).gear or {}) do
                 if g.u == u or A.ItemSig(g.link) == sig then return true end
             end
         end
@@ -352,6 +362,33 @@ function A.BackMoves(back, target, id)
         end
     end
     return moves
+end
+
+-- 2026.12.18.07: how many pieces you took off wait in your bag to go back into the bank.
+function A.BackWaiting()
+    local p = A.Char().pending
+    if not p or not p.back or not next(p.back) then return 0 end
+    local n = 0
+    for slot = 0, GetBagSize(BAG_BACKPACK) - 1 do
+        local id = GetItemUniqueId(BAG_BACKPACK, slot)
+        if id and p.back[Id64ToString(id)] then n = n + 1 end
+    end
+    return n
+end
+
+-- 2026.12.18.07: Skip on the checklist: the gear you took off stays in your bag.
+function A.SkipBack()
+    local p = A.Char().pending
+    if not p then return end
+    p.back = {}
+    if not p.gear and A.GearPlan then
+        local var = p.id and A.Var(p.id)
+        local out = 0
+        for _, g in ipairs(var and A.GearPlan(A.VarSnap(var)) or {}) do
+            if g.src == "bank" or g.src == "chest" or g.src == "open" then out = out + 1 end
+        end
+        if out == 0 then A.Char().pending = nil end
+    end
 end
 
 ------------------------------------------------------------------------------
@@ -469,9 +506,9 @@ function A.InSaved(u, link)
         return false
     end
     for _, var in pairs(c.vars or {}) do
-        if Holds(var.snap.gear) then return true end
+        if Holds(A.VarSnap(var).gear) then return true end
     end
-    for _, set in pairs(c.sets or {}) do
+    for _, set in pairs(A.Sets()) do
         if Holds(set.gear) then return true end
     end
     return false
@@ -488,7 +525,7 @@ end
 
 function A.SummonBanker()
     local id = A.BankerOwned()
-    if id then UseCollectible(id, GAMEPLAY_ACTOR_CATEGORY_PLAYER) end
+    if id then A.CallAssistant(id) end
 end
 
 ------------------------------------------------------------------------------
@@ -506,7 +543,7 @@ local function BankOpened()
     else
         local var = pending.id and A.Var(pending.id)
         if not var or c.current ~= pending.id then return end
-        target = var.snap
+        target = A.VarSnap(var)
     end
     local out = 0
     for _, p in ipairs(A.GearPlan(target)) do
@@ -515,6 +552,11 @@ local function BankOpened()
     local back = A.Storage().putBack and #A.BackMoves(pending.back, target, pending.id) or 0
     if out + back == 0 then return end
     -- 2026.12.15.47: asks first. This used to start by itself at every bank open, even days later.
+    -- 2026.12.18.07: the checklist already asked you to open the bank: no second question
+    if A.ChecklistWantsBank and A.ChecklistWantsBank() and not pending.gear then
+        A.LoadGear(pending.id)
+        return
+    end
     local name = pending.name or A.Var(pending.id).name
     local function Count(n) return n == 1 and "1 piece" or (n .. " pieces") end
     local parts = {}
@@ -551,7 +593,7 @@ local function OnCloseBank()
     A.HideBankSide("bank")
 end
 
--- Only while Fury's Armory and Gear storage are both on. Off means off: no events.
+-- Only while Fury's Armory Toolset and Gear storage are both on. Off means off: no events.
 function A.StorageListen()
     EVENT_MANAGER:UnregisterForEvent(EVENTS, EVENT_OPEN_BANK)
     EVENT_MANAGER:UnregisterForEvent(EVENTS, EVENT_CLOSE_BANK)

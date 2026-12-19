@@ -1,7 +1,7 @@
--- Fury's Armory: saved gear locks and marks (2026.12.15.55, Albert: "I want an autolock on
+-- Fury's Armory Toolset: saved gear locks and marks (2026.12.15.55, Albert: "I want an autolock on
 -- anything I put in a set and an icon on the item like the in game armory does").
 --   Lock: every piece saved in one of this character's gear sets or variations gets the game's
---   own lock, so it can't be sold, taken apart or traded by mistake. Fury's Armory never takes a
+--   own lock, so it can't be sold, taken apart or traded by mistake. Fury's Armory Toolset never takes a
 --   lock off again: that stays your call (right-click the item, Unlock).
 --   Mark: the same pieces show the armory icon in your bag and bank lists, in Fury violet so it
 --   can be told from the game's own armory mark.
@@ -9,7 +9,7 @@
 local A = FurysArmory
 
 local MARK_TINT = ZO_ColorDef:New("A08CFF")
-local saved, savedAt = {}, -10
+local saved, savedSigs, savedAt = {}, {}, -10
 
 -- { [item id] = true } for every piece in this character's gear sets and variations. Read again
 -- after two seconds, so a save or a delete shows without anything having to tell it.
@@ -24,12 +24,24 @@ local function Saved()
             if g.u then saved[g.u] = true end
         end
     end
-    for _, set in pairs(c.sets or {}) do
+    -- 2026.12.18.18: gear sets are one list for all characters, so their pieces count by copy
+    -- (the same item, trait, quality and enchant) as well as by the piece that was saved
+    savedSigs = {}
+    for _, set in pairs(A.Sets()) do
         for _, g in ipairs(set.gear or {}) do
             if g.u then saved[g.u] = true end
+            if g.link then savedSigs[A.ItemSig(g.link)] = true end
         end
     end
     return saved
+end
+
+local function IsSaved(bag, slot)
+    local uid = GetItemUniqueId(bag, slot)
+    if not uid then return false end
+    if Saved()[Id64ToString(uid)] then return true end
+    local link = GetItemLink(bag, slot)
+    return link ~= "" and savedSigs[A.ItemSig(link)] == true
 end
 
 function A.LockOn() return A.IsOn() and A.SV().lockSaved == true end
@@ -50,7 +62,7 @@ function A.LockSaved(quiet)
     for _, bag in ipairs(bags) do
         for slot = 0, GetBagSize(bag) - 1 do
             local uid = GetItemUniqueId(bag, slot)
-            if uid and mine[Id64ToString(uid)] and not IsItemPlayerLocked(bag, slot) and CanItemBePlayerLocked(bag, slot) then
+            if uid and (mine[Id64ToString(uid)] or IsSaved(bag, slot)) and not IsItemPlayerLocked(bag, slot) and CanItemBePlayerLocked(bag, slot) then
                 todo[#todo + 1] = { bag = bag, slot = slot, u = Id64ToString(uid) }
             end
         end
@@ -81,8 +93,7 @@ local function AddMark(row, slotData)
     local show = false
     if A.MarkOn() and slotData and slotData.bagId and slotData.slotIndex
        and slotData.equipType ~= nil and slotData.equipType ~= EQUIP_TYPE_INVALID then
-        local uid = GetItemUniqueId(slotData.bagId, slotData.slotIndex)
-        show = uid ~= nil and Saved()[Id64ToString(uid)] == true
+        show = IsSaved(slotData.bagId, slotData.slotIndex)
     end
     if not show then
         if mark then mark:SetHidden(true) end

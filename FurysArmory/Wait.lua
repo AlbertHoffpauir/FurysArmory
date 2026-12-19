@@ -1,4 +1,4 @@
--- Fury's Armory: a "please wait" pop-up (2026.12.15.14, Albert: "people won't notice the chat and
+-- Fury's Armory Toolset: a "please wait" pop-up (2026.12.15.14, Albert: "people won't notice the chat and
 -- try and do stuff"). It shows what the load is waiting on and why, counts down, and closes itself
 -- just before the wait is over.
 local A = FurysArmory

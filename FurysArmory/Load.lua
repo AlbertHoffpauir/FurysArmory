@@ -1,4 +1,4 @@
--- Fury's Armory: loading a variation, one step after the other.
+-- Fury's Armory Toolset: loading a variation, one step after the other.
 --   1. Skills, morphs and both bars. If any bought skill differs, the game's free respec starts
 --      (its short cast), the skills are filled in and saved. Bars alone need no respec.
 --   2. Attributes, with the game's attribute respec, only when they differ.
@@ -913,19 +913,19 @@ local function SettleGear(backLeft)
     local waiting = #inBank + #missing + #stuck
     for _ in pairs(chest) do waiting = waiting + 1 end
     if #inBank > 0 then
-        Note(zo_strformat("<<1>> in your bank: <<2>>. Open your bank (a banker or your banker assistant) and Fury's Armory asks to take <<3>> out<<4>>.",
+        Note(zo_strformat("<<1>> in your bank: <<2>>. Open your bank (a banker or your banker assistant) and Fury's Armory Toolset asks to take <<3>> out<<4>>.",
             #inBank == 1 and "1 piece is" or (#inBank .. " pieces are"), table.concat(inBank, ", "),
             #inBank == 1 and "it" or "them",
             A.Storage().putBack and " and put the gear you take off back in" or ""))
     end
     for where, names in pairs(chest) do
-        Note(zo_strformat("In <<1>>: <<2>>. Open that chest and Fury's Armory asks to take <<3>> out.", where, table.concat(names, ", "),
+        Note(zo_strformat("In <<1>>: <<2>>. Open that chest and Fury's Armory Toolset asks to take <<3>> out.", where, table.concat(names, ", "),
             #names == 1 and "it" or "them"))
     end
     if #stuck > 0 then Note("Stayed in the bank (is your bag full?): " .. table.concat(stuck, ", ") .. ".") end
     if #missing > 0 then
         if storage then
-            Note("Not found in your bag or bank: " .. table.concat(missing, ", ") .. ". If a storage chest holds " .. (#missing == 1 and "it" or "them") .. ", open the chest and Fury's Armory asks to take " .. (#missing == 1 and "it" or "them") .. " out.")
+            Note("Not found in your bag or bank: " .. table.concat(missing, ", ") .. ". If a storage chest holds " .. (#missing == 1 and "it" or "them") .. ", open the chest and Fury's Armory Toolset asks to take " .. (#missing == 1 and "it" or "them") .. " out.")
         else
             Note("Gear not in your bag: " .. table.concat(missing, ", "))
         end
@@ -935,7 +935,7 @@ local function SettleGear(backLeft)
     if backLeft and #backLeft > 0 then Note("Stayed in your bag (bank full, or the bank doesn't take it): " .. table.concat(backLeft, ", ") .. ".") end
     if waitCount > 0 and #inBank == 0 then
         -- only said, never a lit step: nothing is wrong
-        job.notes[#job.notes + 1] = zo_strformat("<<1>> you took off can go back into your bank: the next time you open it, Fury's Armory asks first.", Pieces(waitCount))
+        job.notes[#job.notes + 1] = zo_strformat("<<1>> you took off can go back into your bank: the next time you open it, Fury's Armory Toolset asks first.", Pieces(waitCount))
     end
     local c = A.Char()
     if storage and (job.id or job.wear) and (waiting > 0 or waitCount > 0) then
@@ -1163,9 +1163,20 @@ local function DropStale()
     end
 end
 
+-- The gear you have on now: { { e, u, link } } (2026.12.18.07).
+function A.WornGear()
+    local out = {}
+    for _, slot in ipairs(A.GEAR) do
+        local link = GetItemLink(BAG_WORN, slot)
+        if link ~= "" then out[#out + 1] = { e = slot, u = Id64ToString(GetItemUniqueId(BAG_WORN, slot)), link = link } end
+    end
+    return out
+end
+
 -- Loads a saved variation (or the "Before last load" copy when id is "undo").
 -- skip (2026.12.17.04, from the checklist): { champion, gear, attributes, role = true } steps left out
-function A.Load(id, skip)
+-- startGear (2026.12.18.07, from the checklist): the gear you had on before the base was loaded
+function A.Load(id, skip, startGear)
     DropStale()
     if job then A.Msg("Still loading " .. job.name .. ".") return end
     if IsUnitInCombat("player") then A.Msg("Load after the fight.") return end
@@ -1181,6 +1192,8 @@ function A.Load(id, skip)
     end
     -- 2026.12.16.01 (EH6): an ESO-Hub variation picks its pieces again from what you have now
     local hubNote = A.HubResolve(target)
+    -- 2026.12.18.18: a variation's gear sets go on over its saved gear
+    if id ~= "undo" then target = A.VarSnap(A.Var(id)) end
     c.undo = { snap = A.Capture(), at = os.time(), from = c.current }
     -- 2026.12.15.47: at an open bank or chest the gear goes first. The skill respec opens the Skills
     -- window, which closes the bank, and the pieces in it would have been left waiting.
@@ -1207,6 +1220,10 @@ function A.Load(id, skip)
     if A.StorageOn() and A.Storage().putBack then
         for u, link in pairs((c.pending and c.pending.back) or {}) do job.back[u] = link end
         for u, link in pairs(A.LeaveList(c.current, job.before)) do job.back[u] = link end
+        -- 2026.12.18.07: the armory restore for a new base may have taken that gear off already
+        if startGear then
+            for u, link in pairs(A.LeaveList(c.current, { gear = startGear })) do job.back[u] = link end
+        end
     end
     Next()
 end
@@ -1220,7 +1237,7 @@ function A.LoadGear(id)
     local c = A.Char()
     local var = A.Var(id)
     if not var then return end
-    job = { gearOnly = true, steps = { "gear" }, stepNotes = {}, before = A.Capture(), id = id, name = var.name, target = var.snap, step = 0,
+    job = { gearOnly = true, steps = { "gear" }, stepNotes = {}, before = A.Capture(), id = id, name = var.name, target = A.VarSnap(var), step = 0,
             notes = {}, did = {}, started = GetFrameTimeSeconds(), back = (c.pending and c.pending.back) or {} }
     Next()
 end

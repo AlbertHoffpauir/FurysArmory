@@ -1,6 +1,6 @@
--- Fury's Armory: the side window at the bank (2026.12.15.42, Albert: "I want a side window for
+-- Fury's Armory Toolset: the side window at the bank (2026.12.15.42, Albert: "I want a side window for
 -- armory with storage so I can pick while in the bank window ... open the bank, choose anything
--- they want in the Fury's Armory interface in one place").
+-- they want in the Fury's Armory Toolset interface in one place").
 --   The main window can't stay open while you talk to a banker, so this small window of its own
 --   opens next to the bank or a house storage chest and closes with it. It lists your gear sets,
 --   groups or variations (the Show drop-down), says where each one's pieces are, and wears or
@@ -76,10 +76,10 @@ local function GearOf(show, id)
     elseif show == "groups" then
         local group = A.Groups()[id]
         if not group then return {} end
-        return (A.GroupPieces(group.sets))
+        return (A.GroupPieces(group))
     end
     local var = A.Char().vars[id]
-    return var and var.snap.gear or {}
+    return var and A.VarSnap(var).gear or {}
 end
 
 ------------------------------------------------------------------------------
@@ -122,7 +122,7 @@ local function DrawDetail(items)
     end
     local lines = { "|cECEAF8" .. name .. "|r" }
     if show == "sets" then
-        lines[#lines + 1] = A.LocName(A.Sets()[id].loc) .. " set"
+        lines[#lines + 1] = A.KindName(A.Sets()[id].kind) .. " set"
     elseif show == "groups" then
         lines[#lines + 1] = table.concat(A.GroupSetNames(A.Groups()[id]), ", ")
     else
@@ -147,7 +147,7 @@ function A.RefreshBankSide()
     if show == "vars" then
         local live = A.Capture()
         for id, var in pairs(A.Char().vars) do
-            local where, on = Where(var.snap.gear or {}, items)
+            local where, on = Where(A.VarSnap(var).gear or {}, items)
             local mine = A.SameBase(var.snap, live)
             rows[#rows + 1] = { show = show, id = id, name = var.name, where = where, on = on and id == A.Char().current,
                                 heading = A.BaseText(var.snap), first = mine }
@@ -368,9 +368,9 @@ local function Build()
         "Puts the picked row's pieces into the open bank or chest, after showing you which: the ones in your bag, and the ones you wear (those are named apart, and come off only if you confirm).")
     buttons.Store:SetDimensions(150, 30)
     buttons.Store:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -16, -14)
-    -- 2026.12.15.52: the whole Fury's Armory window, right here, to make or change things
+    -- 2026.12.15.52: the whole Fury's Armory Toolset window, right here, to make or change things
     buttons.Full = T().Button("FurysArmoryBankFull", win, "Full window", function() A.ToggleWindow() end,
-        "Opens the whole Fury's Armory window right here, without closing the bank or your inventory: make and change gear sets, groups and variations. This small window comes back when you close it.")
+        "Opens the whole Fury's Armory Toolset window right here, without closing the bank or your inventory: make and change gear sets, groups and variations. This small window comes back when you close it.")
     buttons.Full:SetDimensions(116, 26)
     buttons.Full:SetAnchor(TOPRIGHT, win, TOPRIGHT, -44, 11)
     T().SkinAll(win)

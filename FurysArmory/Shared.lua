@@ -1,4 +1,4 @@
--- Fury's Armory: builds shared with every character on this PC (2026.12.16.02, Albert's go on
+-- Fury's Armory Toolset: builds shared with every character on this PC (2026.12.16.02, Albert's go on
 -- the shared builds mockup, SB1-SB11).
 --   One build, no copies: sv.shared.vars holds them, outside any character, so every character on
 --   every account on this PC sees the same build. Their ids are text ("s3") so they never mix
@@ -92,7 +92,7 @@ function A.ShareVar(id, done)
         "Share", function()
             local n = NewSharedId()
             A.Shared().vars[n] = { name = var.name, snap = A.ToShared(var.snap), at = os.time(), class = GetUnitClassId("player"),
-                                   who = GetUnitName("player"), fav = var.fav }
+                                   who = GetUnitName("player"), fav = var.fav, bag = var.keep == "bag" or nil, sets = var.sets }   -- 2026.12.18.18: its gear sets come along
             c.vars[id] = nil
             if c.current == id then c.current = "s" .. n end
             A.Msg(var.name .. " is shared with all your characters now.")
@@ -121,7 +121,8 @@ function A.UnshareVar(id, done)
         end
         local own = c.nextId
         c.nextId = own + 1
-        c.vars[own] = { name = var.name, snap = var.snap, at = var.at or os.time(), class = var.class, fav = var.fav }
+        c.vars[own] = { name = var.name, snap = var.snap, at = var.at or os.time(), class = var.class, fav = var.fav,
+                         keep = A.KeepBag(id) and "bag" or nil, sets = var.sets }
         A.Shared().vars[n] = nil
         if c.current == id then c.current = own end
         A.Msg(var.name .. " is in " .. Clean(GetUnitName("player")) .. "'s own list now.")
@@ -149,7 +150,7 @@ function A.SharedSaveNew(parentId, typed, done)
             if A.QuickOn() then snap.quick = A.QuickCapture() end
             local n = NewSharedId()
             A.Shared().vars[n] = { name = name, snap = A.ToShared(snap), at = os.time(), class = GetUnitClassId("player"),
-                                   who = GetUnitName("player"), parent = tonumber(topId:sub(2)) }
+                                   who = GetUnitName("player"), parent = tonumber(topId:sub(2)), bag = true }
             A.Char().current = "s" .. n
             A.Msg("Saved " .. name .. " under " .. top.name .. ".")
             if done then done("s" .. n) end
@@ -226,9 +227,9 @@ end
 
 ------------------------------------------------------------------------------
 -- 2026.12.17.22 (Albert: handle Account Sync's character builds "the same way we are doing QoL"):
--- the first time Fury's Armory is on with Account Sync's saved builds found, each one is brought
+-- the first time Fury's Armory Toolset is on with Account Sync's saved builds found, each one is brought
 -- over as a shared build, once. Account Sync's copy is only read. Its builds section steps aside
--- while Fury's Armory is on. Account Sync kept only the bars, the champion bar, the quickslots and
+-- while Fury's Armory Toolset is on. Account Sync kept only the bars, the champion bar, the quickslots and
 -- the gear, so the imported builds are partial (like a build made from an armory slot: loading one
 -- buys and slots the bar skills and leaves your other skills alone), go on any base, and keep the
 -- attributes you have (snap.noAttr).
@@ -267,7 +268,7 @@ local function BarFrom(saved)
     return bar, classes
 end
 
--- One Account Sync build as a Fury's Armory snap (before A.ToShared).
+-- One Account Sync build as a Fury's Armory Toolset snap (before A.ToShared).
 function A.SnapFromAs(b)
     local snap = { at = b.time or os.time(), partial = true, noAttr = true, mundus = {},
                    skills = {}, lines = {}, bars = {}, attr = {}, gear = {}, cp = {} }
@@ -330,7 +331,7 @@ local function CopyAs()
         local show = A.NameTaken(name) and (name .. AS_TAG) or name
         local n = NewSharedId()
         sh.vars[n] = { name = show, snap = A.ToShared(snap), at = snap.at, class = classId,
-                       who = builds[name].char, fromAs = name }
+                       who = builds[name].char, fromAs = name, bag = true }
     end
     A.SV().asFrom = os.time()
     if FurysAccountSync and FurysAccountSync.RefreshWindow then FurysAccountSync.RefreshWindow() end
@@ -341,12 +342,12 @@ end
 
 local function AsImported(count)
     T().Confirm("Brought over from Account Sync",
-        zo_strformat("<<1>> from Account Sync <<2>> now in \"Shared with all characters\", so every character on every account on this PC can load <<3>>.\n\nAccount Sync only kept the skill bars, champion bar, quickslots and gear: loading one buys and slots its bar skills, leaves your other skills and attributes as they are, and goes on any base.\n\nAccount Sync's builds section steps aside while Fury's Armory is on. Its copy is left as it was: Fury's Armory settings > Account Sync builds > Import from Account Sync runs this again.",
+        zo_strformat("<<1>> from Account Sync <<2>> now in \"Shared with all characters\", so every character on every account on this PC can load <<3>>.\n\nAccount Sync only kept the skill bars, champion bar, quickslots and gear: loading one buys and slots its bar skills, leaves your other skills and attributes as they are, and goes on any base.\n\nAccount Sync's builds section steps aside while Fury's Armory Toolset is on. Its copy is left as it was: Fury's Armory Toolset settings > Account Sync builds > Import from Account Sync runs this again.",
             count == 1 and "1 build" or (count .. " builds"), count == 1 and "is" or "are", count == 1 and "it" or "them"),
         "Got it", function() end, nil, "info")
 end
 
--- The first time Fury's Armory is on with Account Sync builds found: by itself. Returns true when
+-- The first time Fury's Armory Toolset is on with Account Sync builds found: by itself. Returns true when
 -- it showed its pop-up.
 function A.AutoImportAs()
     if A.SV().asFrom or not A.IsOn() or not AsBuilds() then return false end

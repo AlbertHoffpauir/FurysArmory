@@ -1,3 +1,28 @@
+2026.12.18.23
+- New name: Fury's Armory is now Fury's Armory Toolset, so it can't be mixed up with the game's own armory. Folder, saved data and /farmory stay the same, so nothing of yours moves.
+- New: universal gear sets. A gear set is now shared by every character on your account, in one A to Z list. Make a set once and give it to any variation on any character. New set asks what kind first: Armor (chest, hands, waist, legs, feet), Jewelry (neck, both rings and the weapons), Monster (head and shoulders) or Custom (pick any of the 14 slots). A variation stacks its sets (Set 1, Set 2...) with an A to Z list and search to add one. A set that uses a slot an earlier set already fills can't be added, and says why. Groups are one shared list too. Your old sets and groups move over by themselves (a set with the same slots as a kind gets that kind, the rest are Custom).
+- Removed: the Set locations window and the automatic mythic rule. You pick the slots.
+- New: "From what I wear" on the Gear sets and Groups tabs, and in the side panel of a variation with no sets. It makes sets of the gear you have on (named like "Pillager's Profit Lgt Div") and a group with them.
+- Gear sets tab: hover a set to see each piece with its slot, weight and trait.
+- Start here rewritten: 12 short steps that each show the real switches, from turning it on to sharing builds. New README and ESOUI page.
+- The simple path: the guide and README now explain that one Vampire base and one Werewolf base cover every variation when a guild hall has the rest, with the free Crown Store cure for Clean. Plans by armory slots (2, 4, 6 or 10).
+- Save bases with nothing spent: a base holds only a curse and mundus, with no champion, attribute or skill points spent, so loading it needs no respec.
+- A variation that needs Clean on a character with no Clean slot now loads the cursed slot with the right mundus and then tells you to cure.
+- New variations keep their gear in your Bag unless you pick Bank. Existing variations keep their setting.
+- Fix: gear you took off waiting for the bank no longer stays in your bag. The checklist's Gear row waits with Summon banker assistant and Skip, and opening the bank puts it back with no pop-up.
+- Fix: Update now sees gear added to a slot the variation saved empty (it said "already matches").
+- The side panel lists your passive champion stars by tree.
+- The game's armory "Suggest a name" now names a base like "B1 WW Thief".
+- Summon assistant buttons show the game's reason when an assistant can't come out, and no longer dismiss one already out.
+- Fix: Travel to nUber Guild Hall took you to your own house.
+- The alpha notes are gone from the guide, settings and page.
+- Needs LibFury 2026.12.17.08 or newer.
+
+2026.12.17.27 (alpha 1)
+- New: a key for Fury's Armory: "Open/close Fury's Armory" in Controls > Fury's Addons. It opens the window, or the settings while Fury's Armory is turned off.
+- Needs LibFury 2026.12.17.08 (it adds the Fury's Addons page). In Minion, update LibFury too.
+- Review fixes (ESOUI addon check): two needless fallbacks after game calls are gone. Nothing changes in what the addon does.
+
 2026.12.17.23 (alpha 1)
 - New: favorites. Click the star at the front of a variations row: a favorite shows a gold star and name and sorts first in its group. Shared builds can be favorites too.
 - New: Auto load the base (setting, off). Open the armory and the base the checklist needs loads by itself, and the game's "restored" pop-up closes.

@@ -1,4 +1,4 @@
--- Fury's Armory: reading what you have on now (a "snapshot") and comparing two snapshots.
+-- Fury's Armory Toolset: reading what you have on now (a "snapshot") and comparing two snapshots.
 --   A snapshot holds: curse, mundus, every skill you bought (line, skill, rank or morph), both
 --   bars, attribute points, worn gear (by the item's own id, with its link) and the champion bar.
 local A = FurysArmory
@@ -211,7 +211,7 @@ function A.SkillLabel(e)
 end
 
 ------------------------------------------------------------------------------
--- 2026.12.15.48: a character at rest. Everything Fury's Armory keeps for a character (its
+-- 2026.12.15.48: a character at rest. Everything Fury's Armory Toolset keeps for a character (its
 -- variations, gear sets, groups, backups, Undo) is one text, cut into lines, while that character
 -- is not the one you play: c = { who = name, z = { lines } }. The game writes every single value
 -- of a table on its own line behind 40 spaces, so the same data as text is about a tenth the size,
@@ -708,7 +708,9 @@ function A.Changes(old, new)
     elseif CpSpentKey(old) ~= CpSpentKey(new) then
         Add("Champion points changed")
     end
-    if not A.GearMatch(old, new) then
+    -- 2026.12.18.10 (Albert: Update said "already matches" with a helmet and ring the variation
+    -- didn't have): compared both ways, so a piece worn now in a slot the old copy left empty counts
+    if not A.GearMatch(old, new) or not A.GearMatch(new, old) then
         local worn, parts = {}, {}
         for _, g in ipairs(old.gear or {}) do worn[g.e] = g.u end
         for _, g in ipairs(new.gear or {}) do
@@ -780,6 +782,32 @@ function A.Describe(s, where)
     lines[#lines + 1] = "Champion bar:"
     for _, c in ipairs(s.cp or {}) do
         lines[#lines + 1] = "   " .. (c.id ~= 0 and Clean(GetChampionSkillName(c.id)) or "(empty)")
+    end
+    -- 2026.12.18.11 (Albert: "not seeing the passive champion stars on the side panel"): they were
+    -- saved star by star since .15.27 but never shown. Listed by tree in the game's order.
+    local spent = A.Spent(s)
+    if spent and #spent > 0 and IsChampionSystemUnlocked() then
+        local points = {}
+        for _, e in ipairs(spent) do points[e.id] = e.p end
+        local passive = {}
+        for d = 1, GetNumChampionDisciplines() do
+            local stars = {}
+            for k = 1, GetNumChampionDisciplineSkills(d) do
+                local id = GetChampionSkillId(d, k)
+                if points[id] and not CanChampionSkillTypeBeSlotted(GetChampionSkillType(id)) then
+                    stars[#stars + 1] = "      " .. Clean(GetChampionSkillName(id)) .. " " .. points[id]
+                end
+            end
+            if #stars > 0 then
+                passive[#passive + 1] = "   " .. Clean(GetChampionDisciplineName(d)) .. ":"
+                for _, line in ipairs(stars) do passive[#passive + 1] = line end
+            end
+        end
+        if #passive > 0 then
+            lines[#lines + 1] = ""
+            lines[#lines + 1] = "Passive champion stars:"
+            for _, line in ipairs(passive) do lines[#lines + 1] = line end
+        end
     end
     lines[#lines + 1] = ""
     lines[#lines + 1] = "Gear:"

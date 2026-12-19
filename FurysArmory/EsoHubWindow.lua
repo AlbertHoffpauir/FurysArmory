@@ -1,4 +1,4 @@
--- Fury's Armory: the Import from ESO-Hub window (2026.12.16.01, EH2).
+-- Fury's Armory Toolset: the Import from ESO-Hub window (2026.12.16.01, EH2).
 --   Paste an ESO-Hub string; the window reads it at once and lists what the build holds, checked
 --   against this character. Nothing is saved until Save as variation; nothing on your character
 --   changes until you load that variation, the same as any variation.
@@ -79,7 +79,8 @@ local function Lines(b)
     Add("Attributes", zo_strformat("<<1>> Magicka, <<2>> Stamina, <<3>> Health", at[2] or 0, at[3] or 0, at[1] or 0),
         total <= have and "Fits" or zo_strformat("You have <<1>> points", have), total <= have and T().GOOD or T().ORANGE)
     -- champion
-    local earned = IsChampionSystemUnlocked() and GetPlayerChampionPointsEarned() or 0
+    local earned = 0
+    if IsChampionSystemUnlocked() then earned = GetPlayerChampionPointsEarned() end
     Add("Champion", zo_strformat("<<1>>, <<2>> points", Count(b.slotted, "slotted star", "slotted stars"), ZO_CommaDelimitNumber(b.need)),
         b.need <= earned and "Fits" or ("You have " .. ZO_CommaDelimitNumber(earned)), b.need <= earned and T().GOOD or T().ORANGE)
     -- gear

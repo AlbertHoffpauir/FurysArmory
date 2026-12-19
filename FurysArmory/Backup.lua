@@ -1,4 +1,4 @@
--- Fury's Armory: a written copy of every armory build, so a slot can be reused for testing and
+-- Fury's Armory Toolset: a written copy of every armory build, so a slot can be reused for testing and
 -- put back by hand later. The game keeps armory builds on its servers and no addon can write one
 -- back, so this is a record: name, curse, mundus, bars, champion bar, attributes, skill and
 -- champion points, outfit and gear, as the armory itself lists them.
@@ -228,7 +228,8 @@ function A.ArmoryToVariations()
             if found then name = name .. " (armory)" end
             local id = c.nextId
             c.nextId = id + 1
-            c.vars[id] = { name = name, snap = snap, at = os.time(), fromArmory = true }
+            -- 2026.12.18.14 (Albert): gear of a variation made from the armory is kept in the bag
+            c.vars[id] = { name = name, snap = snap, at = os.time(), fromArmory = true, keep = "bag" }
             made = made + 1
         end
         if blank then blankDone = true end

@@ -48,7 +48,7 @@
                     <Edge edgeSize="2" />
                     <OnInitialized>self:SetCenterColor(0.059, 0.055, 0.122, 0.95)</OnInitialized>
                 </Backdrop>
-                <Label name="$(parent)Title" font="$(ANTIQUE_FONT)|22|soft-shadow-thick" color="ECEAF8" text="Fury's Armory">
+                <Label name="$(parent)Title" font="$(ANTIQUE_FONT)|22|soft-shadow-thick" color="ECEAF8" text="Fury's Armory Toolset">
                     <Anchor point="TOPLEFT" offsetX="18" offsetY="12" />
                 </Label>
                 <Button name="$(parent)Close" inherits="ZO_CloseButton">
