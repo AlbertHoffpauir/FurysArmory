@@ -57,8 +57,6 @@ function A.CallAssistant(id, quiet)
     local remaining = GetCollectibleCooldownAndDuration(id)
     if remaining and remaining > 0 then
         if quiet then
-            -- 2026.12.19.05: say it, so a wait is never silent
-            A.Msg(zo_strformat("Waiting <<1>> s for <<2>> (the game's assistant cooldown).", zo_ceil(remaining / 1000), GetCollectibleName(id)))
             zo_callLater(function() A.RefreshChecklist(true) end, remaining + 250)
         else
             ZO_Alert(UI_ALERT_CATEGORY_ALERT, SOUNDS.NEGATIVE_CLICK, zo_strformat("Your assistant isn't ready yet. Try again in <<1>> s.", zo_ceil(remaining / 1000)))
