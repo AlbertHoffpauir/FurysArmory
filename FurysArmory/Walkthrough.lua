@@ -186,7 +186,7 @@ end
 
 local function StepTrips()
     return { title = "Trips to the armory", note = NOTE_MIDDLE,
-        intro = "When a variation needs another base, the checklist waits for you at an armory. These two switches save you clicks.",
+        intro = "When a variation needs another base, the checklist waits for you at an armory. These switches save you clicks.",
         controls = {
             Switch("Auto load the base at the armory",
                 "When a load waits for its base and you open an armory station or your armory assistant, Fury's Armory Toolset loads the armory build that holds that base. The load then carries on by itself. With no load waiting, the armory works as usual.",
@@ -195,6 +195,9 @@ local function StepTrips()
             Switch("Summon my armory assistant",
                 "When a load waits for an armory build and you own an armory assistant, it is called once, so you only have to talk to it. The checklist always has a Summon armory assistant button for this step too.",
                 function() return A.SV().autoHelper == true end, function(v) A.SV().autoHelper = v end),
+            Switch("Summon my banker assistant",
+                "When the checklist's Gear step waits on your bank and you own a banker assistant, it is called, so you only have to talk to it.",
+                function() return A.SV().autoBanker == true end, function(v) A.SV().autoBanker = v end),
             Text("Need to be cured of Vampire or Werewolf and no armory build is Clean? The checklist opens the Crown Store at the free cure. You buy it yourself: addons never buy anything."),
         } }
 end
@@ -224,6 +227,7 @@ local function StepDone()
                     Line(A.SV().markSaved == true, "Mark saved gear"),
                     Line(A.SV().autoBase == true, "Auto load the base"),
                     Line(A.SV().autoHelper == true, "Summon my armory assistant"),
+                    Line(A.SV().autoBanker == true, "Summon my banker assistant"),
                 }
                 return table.concat(lines, "\n")
             end),

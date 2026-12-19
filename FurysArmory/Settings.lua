@@ -171,6 +171,12 @@ function A.InitSettings()
           setFunc = function(v) A.SV().autoHelper = v end,
           default = false, disabled = function() return not A.IsOn() end,
           tooltip = "When a load waits for an armory build and you own an armory assistant, it is called once, so you only have to talk to it. The load checklist always has a Summon armory assistant button for this step." },
+        -- 2026.12.19.03 (Albert): call the banker assistant when gear waits on the bank
+        { type = "checkbox", name = "Summon my banker assistant",
+          getFunc = function() return A.SV().autoBanker == true end,
+          setFunc = function(v) A.SV().autoBanker = v end,
+          default = false, disabled = function() return not A.IsOn() end,
+          tooltip = "When the load checklist's Gear step waits on your bank (gear to take out, or gear you took off to put back) and you own a banker assistant, it is called, so you only have to talk to it. The Gear step always has a Summon banker assistant button too." },
         -- 2026.12.16.10: Armory style, moved here from Quality of Life with the same switches
         { type = "header", name = "Armory style", state = function()
               local st = A.StyleSV()

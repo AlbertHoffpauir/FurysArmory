@@ -172,6 +172,7 @@ Both optional, off until you turn them on.
 [LIST]
 [*][B]Auto load the base at the armory[/B]: open an armory station or your armory assistant, and the base the checklist needs loads by itself.
 [*][B]Summon my armory assistant[/B]: when a load waits on the armory, your assistant is called, so you only have to talk to it. The checklist also has a button for this.
+[*][B]Summon my banker assistant[/B]: when the checklist's Gear step waits on your bank, your banker assistant is called, so you only have to talk to it. The Gear step also has a button for this.
 [/LIST]
 [SIZE="4"][FONT="Georgia"][COLOR="#5CC2FF"][B]Shared builds[/B][/COLOR][/FONT][/SIZE]
 One build for all your characters, on every account on this PC.

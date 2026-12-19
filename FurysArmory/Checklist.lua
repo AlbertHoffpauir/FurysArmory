@@ -25,6 +25,7 @@ local function InStore() return SCENE_MANAGER:IsShowing("market") end
 -- 2026.12.17.08 (Albert: "check for armory assistant ... an option to auto summon it and put a
 -- button to summon it on that part of the checklist like banker")
 local helperBtn, helperCalled
+local bankerCalled   -- 2026.12.19.03 (Albert: "let's get it to auto summon the banker too")
 
 -- Your armory assistant (an assistant collectible that names the armory), or nil.
 function A.ArmoryHelperOwned()
@@ -586,6 +587,15 @@ function A.RefreshChecklist(fast)
             -- blocked (a house, a scored trial): try again on a later look
             helperCalled = SummonHelper(true)
         end
+        -- 2026.12.19.03: gear waits on the bank (taking it out or putting it back): call the banker
+        -- assistant once each time the Gear step starts waiting, but not while the armory step still
+        -- wants the armory assistant (only one assistant can be out)
+        if not st.banker then
+            bankerCalled = false
+        elseif A.SV().autoBanker and not bankerCalled and not st.helper and not IsUnitInCombat("player") then
+            local id = A.BankerOwned()
+            bankerCalled = id ~= nil and A.CallAssistant(id, true)
+        end
         -- 2026.12.17.05: the cure step is up: the store opens to it once
         if st.cure and not cureShown and not started and not IsUnitInCombat("player") then
             cureShown = true
@@ -635,7 +645,7 @@ function A.ShowChecklist(id)
     if not var then return end
     Build()
     targetId, started, finished, lastNotes, closeAt, st = id, false, false, nil, nil, nil
-    skip, cureShown, helperCalled, open = {}, false, false, true
+    skip, cureShown, helperCalled, bankerCalled, open = {}, false, false, false, true
     -- 2026.12.18.07 (Albert: Werewolf DPS gear set to Keep in Bank stayed in the bag after loading
     -- a tank on another base): the armory restore for the base swaps your gear before the load
     -- starts, so the gear you had on is read now, while it is still on.
