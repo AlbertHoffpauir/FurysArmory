@@ -1,3 +1,6 @@
+2026.12.19.13
+- Russian: backup buttons and labels now say «бэкап» (Back up armory = «Сделать бэкап», Copy backup = «Экспорт бэкапа»), as a Russian player suggested. English is unchanged.
+
 2026.12.19.12
 - Other languages: the mythic drop-down on the Sets and Groups tabs no longer sticks out past the window when the mythic has a long name (its text gets smaller instead). The Sets column on the Groups tab fits in Russian, French and Spanish. The Russian and Spanish words on the Copy backup button no longer read as "copy copy". English is unchanged.
 
