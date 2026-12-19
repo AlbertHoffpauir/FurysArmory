@@ -118,16 +118,16 @@ function A.OwnedItems()
             end
         end
     end
-    Read(BAG_BACKPACK, "bag", "Bag")
+    Read(BAG_BACKPACK, "bag", GetString(FURYSARMORY_BAG_2))
     if A.StorageOn() then
         local isOpen = {}
         for _, bag in ipairs(A.OpenBags()) do
             isOpen[bag] = true
-            Read(bag, "open", IsHouseBankBag(bag) and ChestName(bag) or "Bank")
+            Read(bag, "open", IsHouseBankBag(bag) and ChestName(bag) or GetString(FURYSARMORY_BANK))
         end
         -- your bank can be read from anywhere
         for _, bag in ipairs({ BAG_BANK, BAG_SUBSCRIBER_BANK }) do
-            if not isOpen[bag] then Read(bag, "bank", "Bank") end
+            if not isOpen[bag] then Read(bag, "bank", GetString(FURYSARMORY_BANK)) end
         end
         for bag, chest in pairs(chests) do
             if not isOpen[bag] then

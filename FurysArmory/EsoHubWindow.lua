@@ -114,9 +114,9 @@ local function ShowGear()
         if not row.item then
             status = GetString(FURYSARMORY_MISSING_3)
         elseif #row.why > 0 then
-            status = "|cFFA45C" .. (row.where or "Bag") .. ", " .. table.concat(row.why, ", ") .. "|r"
+            status = "|cFFA45C" .. (row.where or GetString(FURYSARMORY_BAG_2)) .. ", " .. table.concat(row.why, ", ") .. "|r"
         else
-            status = "|c5EE6A0" .. (row.where or "Bag") .. "|r"
+            status = "|c5EE6A0" .. (row.where or GetString(FURYSARMORY_BAG_2)) .. "|r"
         end
         lines[#lines + 1] = A.SlotName(row.d.e) .. ": " .. A.HubPieceText(row.d) .. "   " .. status
     end

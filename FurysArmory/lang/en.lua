@@ -1176,3 +1176,5 @@ ZO_CreateStringId("FURYSARMORY_LOADING_2", "Loading")
 ZO_CreateStringId("FURYSARMORY_ARMORY_BACKUP_2", "Armory backup")
 ZO_CreateStringId("FURYSARMORY_GEAR_SET_2", "Gear set")
 ZO_CreateStringId("FURYSARMORY_GROUP_4", "Group")
+ZO_CreateStringId("FURYSARMORY_SETS_HEAD", "Sets")  -- column heading on the Groups tab
+ZO_CreateStringId("FURYSARMORY_COUNT_WORDS", "<<1>> <<2>>")  -- a number and its word ("4 sets"); languages may turn it around

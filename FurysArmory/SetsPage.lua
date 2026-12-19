@@ -19,8 +19,8 @@ local buttons, heads = {}, {}
 local lastSide          -- the text this page put in the side panel last
 
 local COLUMNS = {
-    { key = "name",  text = GetString(FURYSARMORY_SET_3),         group = "Group", x = 6,   w = 250, tip = GetString(FURYSARMORY_THE_NAME_THE_WORN_GEAR_MARK) },
-    { key = "loc",   text = GetString(FURYSARMORY_TYPE_2),        group = "Sets",  x = 262, w = 104, tip = GetString(FURYSARMORY_A_SET_ARMOR_JEWELRY_MONSTER_OR) },
+    { key = "name",  text = GetString(FURYSARMORY_SET_3),         group = GetString(FURYSARMORY_GROUP_4), x = 6,   w = 250, tip = GetString(FURYSARMORY_THE_NAME_THE_WORN_GEAR_MARK) },
+    { key = "loc",   text = GetString(FURYSARMORY_TYPE_2),        group = GetString(FURYSARMORY_SETS_HEAD), x = 262, w = 104, tip = GetString(FURYSARMORY_A_SET_ARMOR_JEWELRY_MONSTER_OR) },
     { key = "where", text = GetString(FURYSARMORY_WHERE_IT_IS), x = 372, w = 210, tip = GetString(FURYSARMORY_WHERE_ITS_PIECES_ARE_NOW_YOUR) },
 }
 local TAGS = {
@@ -145,7 +145,7 @@ function A.RefreshSets(force)
             if on then onNow[#onNow + 1] = set.name end
             local names = A.GroupSetNames(set)
             rows[#rows + 1] = { mode = mode, id = id, name = set.name, tags = set.tags or {}, where = where, on = on,
-                                locText = zo_strformat("<<1>> <<2>>", #names, #names == 1 and (GetString(FURYSARMORY_SET_4)) or GetString(FURYSARMORY_SETS)),
+                                locText = zo_strformat(GetString(FURYSARMORY_COUNT_WORDS), #names, #names == 1 and (GetString(FURYSARMORY_SET_4)) or GetString(FURYSARMORY_SETS)),
                                 words = table.concat(names, " "), names = names }
         else
             local where, on = A.SetWhere(set, items)
@@ -174,7 +174,7 @@ function A.RefreshSets(force)
         end
         if #mine == 0 and not always then return end
         data[#data + 1] = ZO_ScrollList_CreateDataEntry(GROUP_TYPE, { text = text,
-            hint = zo_strformat("<<1>> <<2>>", #mine, mode == "groups" and (#mine == 1 and (GetString(FURYSARMORY_GROUP_2)) or GetString(FURYSARMORY_GROUPS_2)) or (#mine == 1 and (GetString(FURYSARMORY_SET_4)) or GetString(FURYSARMORY_SETS))) })
+            hint = zo_strformat(GetString(FURYSARMORY_COUNT_WORDS), #mine, mode == "groups" and (#mine == 1 and (GetString(FURYSARMORY_GROUP_2)) or GetString(FURYSARMORY_GROUPS_2)) or (#mine == 1 and (GetString(FURYSARMORY_SET_4)) or GetString(FURYSARMORY_SETS))) })
         for _, r in ipairs(mine) do data[#data + 1] = ZO_ScrollList_CreateDataEntry(ROW_TYPE, r) end
     end
     for _, tag in ipairs(TAGS) do
@@ -196,7 +196,7 @@ function A.RefreshSets(force)
 
     table.sort(onNow)
     footer:SetText(zo_strformat(GetString(FURYSARMORY_THE_SAME_ON_ALL_YOUR_CHARACTERS), total,
-        mode == "groups" and (total == 1 and (GetString(FURYSARMORY_GROUP_2)) or "groups") or (total == 1 and (GetString(FURYSARMORY_GEAR_SET)) or GetString(FURYSARMORY_GEAR_SETS_4)),
+        mode == "groups" and (total == 1 and (GetString(FURYSARMORY_GROUP_2)) or GetString(FURYSARMORY_GROUPS_2)) or (total == 1 and (GetString(FURYSARMORY_GEAR_SET)) or GetString(FURYSARMORY_GEAR_SETS_4)),
         #onNow > 0 and (GetString(FURYSARMORY_ON_NOW_2) .. table.concat(onNow, ", ") .. ".") or GetString(FURYSARMORY_CLICK_A_ROW_TO_SEE_IT)))
     if pickedId[mode] and not sets[pickedId[mode]] then pickedId[mode] = nil end
     UpdateButtons()

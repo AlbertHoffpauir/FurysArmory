@@ -55,7 +55,7 @@ local function Where(gear, items)
         if p.src == "worn" or p.src == "later" then on = on + 1
         elseif p.src == "missing" then missing = missing + 1
         elseif p.src == "bag" then Add("bag", "5CC2FF")
-        elseif p.item.where == "Bank" then Add("bank", "FFC857")
+        elseif p.item.where == GetString(FURYSARMORY_BANK) then Add("bank", "FFC857")
         else Add(p.item.where, "FFC857") end   -- a storage chest, by its name
     end
     if on == #gear then return GetString(FURYSARMORY_ON_NOW), true end

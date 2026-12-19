@@ -1,3 +1,6 @@
+2026.12.19.11
+- Other languages: "Bank", the Group and Sets headings and "groups" on the Groups tab were still in English. Counts read better in Russian. Button words that were too long for their button now get a smaller size instead of being cut off (needs LibFury 2026.12.19.04). The hint in the name box is shorter. English is unchanged.
+
 2026.12.19.10
 - New: German, French, Spanish, Russian, Japanese and Chinese. The addon now shows its texts in the language your game client uses. These are first translations made with the game's own terms where possible; better wording is welcome. English is unchanged.
 - Needs a full game restart (not just /reloadui) the first time, because new files were added.

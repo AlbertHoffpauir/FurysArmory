@@ -262,7 +262,7 @@ function A.HubMatch(hubGear, items)
                 end
                 if best then
                     best.it.taken = true
-                    row.item, row.why, row.where = best.it, best.why, best.it.where or "Bag"
+                    row.item, row.why, row.where = best.it, best.why, best.it.where or GetString(FURYSARMORY_BAG_2)
                 end
             end
         end
