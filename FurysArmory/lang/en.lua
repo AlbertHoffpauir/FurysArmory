@@ -763,6 +763,8 @@ ZO_CreateStringId("FURYSARMORY_ANY_BASE_YOU_HAVE", "Any base: you have ")
 ZO_CreateStringId("FURYSARMORY_SAVED_WITH_NO_MUNDUS", "Saved with no mundus.")
 ZO_CreateStringId("FURYSARMORY_VISIT_THE", "Visit the ")
 ZO_CreateStringId("FURYSARMORY_MUNDUS_STONE", " mundus stone")
+ZO_CreateStringId("FURYSARMORY_MUNDUS_STONES", " mundus stones")
+ZO_CreateStringId("FURYSARMORY_PLURAL_S", "s")  -- English plural ending for the %s in "... skill style%s" texts
 ZO_CreateStringId("FURYSARMORY_MOST_GUILD_HALLS_HAVE_MUNDUS_STONES", ". Most guild halls have mundus stones.")
 ZO_CreateStringId("FURYSARMORY_POINTS_ARE_ON_STARS_THIS_VARIATION", "<<1>>: <<2>> points are on stars this variation doesn't use.")
 ZO_CreateStringId("FURYSARMORY_NEEDS_YOU_HAVE_IN_ALL_NOT", "<<1>>: needs <<2>>, you have <<3>> in all. Not enough champion points: the load spends what it can.")

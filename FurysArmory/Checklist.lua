@@ -188,7 +188,7 @@ local function Evaluate(target, live)
     elseif slot or mundusSlot then
         st.mundus = { state = "todo", how = stones .. GetString(FURYSARMORY_COMES_WITH_THE_ARMORY_BUILD) }
     else
-        st.mundus = { state = "todo", how = GetString(FURYSARMORY_VISIT_THE) .. stones .. GetString(FURYSARMORY_MUNDUS_STONE) .. (#target.mundus > 1 and "s" or "") .. GetString(FURYSARMORY_MOST_GUILD_HALLS_HAVE_MUNDUS_STONES) }
+        st.mundus = { state = "todo", how = GetString(FURYSARMORY_VISIT_THE) .. stones .. (#target.mundus > 1 and GetString(FURYSARMORY_MUNDUS_STONES) or GetString(FURYSARMORY_MUNDUS_STONE)) .. GetString(FURYSARMORY_MOST_GUILD_HALLS_HAVE_MUNDUS_STONES) }
         st.travel = true
     end
 

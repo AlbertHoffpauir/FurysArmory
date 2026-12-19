@@ -341,7 +341,7 @@ local function OnSaved(_, result, buildIndex)
         for _, id in pairs(look.styles) do
             if id ~= 0 then k = k + 1 end
         end
-        styles = string.format(GetString(FURYSARMORY_SKILL_STYLE_3), k, k == 1 and "" or "s")
+        styles = string.format(GetString(FURYSARMORY_SKILL_STYLE_3), k, k == 1 and "" or GetString(FURYSARMORY_PLURAL_S))
     end
     A.Theme.Chat(string.format(GetString(FURYSARMORY_SAVED_YOUR_LOOK_WITH_COLLECTIBLES), BuildName(buildIndex), n,
         look.title and (look.title ~= "" and (GetString(FURYSARMORY_TITLE_2) .. look.title) or GetString(FURYSARMORY_NO_TITLE)) or "",
@@ -425,7 +425,7 @@ local function LookIcons(look)
         local tip
         if #names > 0 then
             tip = GetString(FURYSARMORY_SKILL_STYLES_2) .. table.concat(names, ", ")
-            if none > 0 then tip = tip .. string.format(GetString(FURYSARMORY_OTHER_SKILL_WITHOUT_A_STYLE), none, none == 1 and "" or "s") end
+            if none > 0 then tip = tip .. string.format(GetString(FURYSARMORY_OTHER_SKILL_WITHOUT_A_STYLE), none, none == 1 and "" or GetString(FURYSARMORY_PLURAL_S)) end
         else
             tip = GetString(FURYSARMORY_SKILL_STYLES_SAVED_NONE_OF_THE)
         end
@@ -916,7 +916,7 @@ local function Finish()
     if wantRandom ~= nil then SetRandom(wantRandom) end
     wantRandom = nil
     if putBack > 0 then
-        A.Theme.Chat(string.format(GetString(FURYSARMORY_PUT_BACK_COLLECTIBLE_FOR_THIS_BUILD), putBack, putBack == 1 and "" or "s"), "style", "minor")
+        A.Theme.Chat(string.format(GetString(FURYSARMORY_PUT_BACK_COLLECTIBLE_FOR_THIS_BUILD), putBack, putBack == 1 and "" or GetString(FURYSARMORY_PLURAL_S)), "style", "minor")
     end
     putBack = 0
     -- keep listening a few seconds for a late refusal, then stop
@@ -1085,7 +1085,7 @@ function A.ShowStyleLooks()
                 for _, id in pairs(look.styles) do
                     if id ~= 0 then k = k + 1 end
                 end
-                parts[#parts + 1] = string.format(GetString(FURYSARMORY_SKILL_STYLE_4), k, k == 1 and "" or "s")
+                parts[#parts + 1] = string.format(GetString(FURYSARMORY_SKILL_STYLE_4), k, k == 1 and "" or GetString(FURYSARMORY_PLURAL_S))
             end
             A.Msg(BuildName(buildIndex) .. ": " .. (#parts > 0 and table.concat(parts, ", ") or GetString(FURYSARMORY_NOTHING_OUT)))
         end
@@ -1171,7 +1171,7 @@ local function Summary(style)
         if style[pair[1]] then on[#on + 1] = pair[2] end
     end
     return string.format(GetString(FURYSARMORY_SAVED_LOOKS_ARMORY_BUILD_ON_CHARACTER),
-        builds, builds == 1 and "" or "s", chars, chars == 1 and "" or "s", locks, #on > 0 and table.concat(on, ", ") or GetString(FURYSARMORY_NONE))
+        builds, builds == 1 and "" or GetString(FURYSARMORY_PLURAL_S), chars, chars == 1 and "" or GetString(FURYSARMORY_PLURAL_S), locks, #on > 0 and table.concat(on, ", ") or GetString(FURYSARMORY_NONE))
 end
 
 -- Copies Quality of Life's Armory style settings and saved looks over Fury's Armory Toolset's own.

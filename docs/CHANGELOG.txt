@@ -1,3 +1,7 @@
+2026.12.19.10
+- New: German, French, Spanish, Russian, Japanese and Chinese. The addon now shows its texts in the language your game client uses. These are first translations made with the game's own terms where possible; better wording is welcome. English is unchanged.
+- Needs a full game restart (not just /reloadui) the first time, because new files were added.
+
 2026.12.19.09
 - Ready for other languages (nothing changes in English): every text the addon shows (windows, checklist, pop-ups, chat lines, settings, Start here) now lives in one file, lang/en.lua, instead of being spread through the code. A translation can later be added as lang/de.lua, lang/fr.lua and so on. All the English texts are exactly the same as before. Addon names stay in English.
 - Needs LibFury 2026.12.18.03 or newer (the current one on ESOUI).
