@@ -93,6 +93,11 @@ local function StepArmory()
     return { title = GetString(FURYSARMORY_ALREADY_USING_THE_ARMORY),
         intro = GetString(FURYSARMORY_YOU_LOSE_NOTHING_TWO_BUTTONS_GET),
         controls = {
+            -- 2026.12.19.16 (Albert): the guide that makes the bases for you
+            Box(GetString(FURYSARMORY_SETUP_STARTHERE_TEXT), "good", GetString(FURYSARMORY_SETUP_TITLE)),
+            { type = "button", name = GetString(FURYSARMORY_SETUP_TITLE), width = "half", disabled = Off,
+              tooltip = GetString(FURYSARMORY_SETUP_STARTHERE_TIP),
+              func = function() A.ShowSetup() end },
             Text(GetString(FURYSARMORY_N1_CLICK_BACK_UP_ARMORY_IT)),
             { type = "button", name = GetString(FURYSARMORY_BACK_UP_ARMORY), width = "half", disabled = Off,
               tooltip = GetString(FURYSARMORY_A_WRITTEN_COPY_OF_EVERY_ARMORY),

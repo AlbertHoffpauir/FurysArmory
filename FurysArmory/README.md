@@ -32,7 +32,7 @@ The addon is made for keyboard and mouse. It is not built or tested for gamepad 
 1. Install the addon and the three libraries, then start the game.
 2. Type `/farmory` in chat and press Enter. Fury's Armory Toolset starts turned off, so the **Start here** guide opens.
 3. In the first step, tick **Turn on Fury's Armory Toolset**.
-4. Already have armory builds? Click **Back up armory**, then **From armory**.
+4. Already have armory builds? Click **Set up my bases** and let the guide do the work (see below).
 5. Set up your character the way you like, type `/farmory`, and click **Save new**.
 
 ## The Start here guide
@@ -74,13 +74,26 @@ No guild hall handy? Get the Armory Station free in the Crown Store and place it
 
 **The Bases list** (in the window, or `/farmory bases`) shows which bases your variations use, which armory build holds each one, which slots you could free up, and whether a base still has champion points spent in it. Spare slots hold Clean bases too, so you only need the Crown Store cure and a mundus stone when you run out of slots.
 
+## Set up my bases (the guide does it for you)
+
+Open it from Start here, with `/farmory setup`, or say yes when it is offered the first time you open the window. The addon does every step the game lets an addon do. You only do what it isn't allowed to: use a mundus stone, get a curse if you have none, and answer yes when something costs gold or overwrites an armory slot.
+
+1. **Back up**: a written copy of your armory, a variation from each armory build, and a variation called "Before base setup" of what you have on now.
+2. **Keep your curse**: only if you are a Vampire or Werewolf and no armory build holds that curse. That base is made first, because loading your other builds would take the curse away.
+3. **Save each build's passives**: open an armory station (or summon your armory assistant) and the addon loads each armory build once and copies every passive.
+4. **Choose your bases**: the bases your variations use, one armory slot each, Vampire and Werewolf first. Pick "nothing spent" (one respec now, every load free after) or "keep my points".
+5. **Get your curse**: only for a curse no armory build holds and you don't have. The guide says where (the Update 49 shrines in Auridon, Glenumbra and Stonefalls) and waits as long as the quest takes.
+6. **Make each base**: the addon loads the armory build that holds the curse, sends you to a mundus stone (most guild halls have all of them; the nUber guild hall button is there if yours doesn't), clears your skill, attribute and champion points with the game's respec where you stand, and saves the base to its armory slot.
+
+Close it any time; it opens again at the same step.
+
 ## Already using the armory? You lose nothing.
 
 1. Click **Back up armory**. It writes down every armory build you have. Your first copy is kept for good.
 2. Click **From armory**. It makes one variation from each armory build. Empty slots make one variation called Blank.
 3. Load each armory build at the armory once. The game doesn't tell addons which passives a build bought, so Fury's Armory Toolset copies them a few seconds after you load it.
 
-Putting a build back into the armory is up to you: the game doesn't let addons save armory builds. Set it up by hand from the backup, then click Save at the armory. **Careful:** loading a blank armory build resets everything on that character.
+Putting a build back into the armory: load its variation, then click Save at the armory (or let **Set up my bases** save your bases for you). **Careful:** loading a blank armory build resets everything on that character.
 
 ## Save a variation
 
@@ -230,6 +243,7 @@ Its saved builds come over by themselves the first time, as shared builds (bars,
 
 - `/farmory` opens the window. While Fury's Armory Toolset is off, it opens Start here.
 - `/farmory start` opens the Start here guide.
+- `/farmory setup` opens Set up my bases.
 - `/farmory bases` shows the Bases list.
 - `/farmory undo` undoes the last load.
 - `/farmory backup` backs up your armory. `/farmory copy` and `/farmory copyfirst` show the backups as text.

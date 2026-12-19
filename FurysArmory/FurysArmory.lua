@@ -10,7 +10,7 @@
 
 FurysArmory = {
     name    = "FurysArmory",
-    version = "2026.12.19.15",
+    version = "2026.12.19.16",
 }
 local A = FurysArmory
 local sv
@@ -49,6 +49,8 @@ local function Slash(args)
     local word = zo_strlower(zo_strtrim(args or ""))
     if word == "start" then
         A.ShowWalkthrough()
+    elseif word == "setup" then
+        A.ShowSetup()   -- 2026.12.19.16: Set up my bases
     elseif word == "backup" then
         A.BackupArmory()
     elseif word == "first" then

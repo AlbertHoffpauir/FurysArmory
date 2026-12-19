@@ -106,7 +106,8 @@ end
 
 -- Every press saves a new copy. The very first copy is also kept for good (c.firstBackup), so a
 -- later press after you reused slots never loses the builds you started with.
-function A.BackupArmory()
+-- quiet (2026.12.19.16, Set up my bases): saves the copy without opening the text window.
+function A.BackupArmory(quiet)
     local count = GetNumUnlockedArmoryBuilds()
     local builds = {}
     for b = 1, count do builds[#builds + 1] = ReadBuild(b) end
@@ -115,7 +116,7 @@ function A.BackupArmory()
     -- 2026.12.15.46: the first copy is saved once; "latest" is kept apart only when it is a later one
     if c.firstBackup then c.backup = backup else c.firstBackup = backup end
     A.Msg(zo_strformat(GetString(FURYSARMORY_SAVED_A_WRITTEN_COPY_OF_YOUR), count))
-    A.ShowText(A.BackupText(backup))
+    if not quiet then A.ShowText(A.BackupText(backup)) end
 end
 
 function A.ShowFirstBackup()

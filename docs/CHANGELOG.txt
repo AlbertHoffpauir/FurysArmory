@@ -1,3 +1,7 @@
+2026.12.19.16
+- New: Set up my bases. A guide that makes your bases for you, step by step: it backs up your armory, loads each armory build once at the armory to save its passives, picks one armory slot per base your variations use, finds the curse in your armory (or tells you where to get it), clears your skill, attribute and champion points with the game's respec where you stand, and saves each base to its armory slot. You only use the mundus stone and answer yes when something costs gold or overwrites a slot. Opens from Start here, with /farmory setup, or when offered the first time you open the window.
+- Needs a full game restart (not just /reloadui) the first time, because new files were added.
+
 2026.12.19.15
 - Side window at the bank and inventory: the "Full window" button no longer sits on top of the title. The window is a little wider and you can now drag any edge or corner to make it bigger; the size is remembered. Long names get the extra room.
 

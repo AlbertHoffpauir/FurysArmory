@@ -988,4 +988,5 @@ function A.ToggleWindow()
     else
         SCENE_MANAGER:Show(A.SCENE)
     end
+    A.OfferSetup()   -- 2026.12.19.16: the first time only, offers Set up my bases
 end
