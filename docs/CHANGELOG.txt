@@ -1,3 +1,7 @@
+2026.12.19.09
+- Ready for other languages (nothing changes in English): every text the addon shows (windows, checklist, pop-ups, chat lines, settings, Start here) now lives in one file, lang/en.lua, instead of being spread through the code. A translation can later be added as lang/de.lua, lang/fr.lua and so on. All the English texts are exactly the same as before. Addon names stay in English.
+- Needs LibFury 2026.12.18.03 or newer (the current one on ESOUI).
+
 2026.12.19.08
 - Fix: the banker assistant called right after the armory gave the game's "not ready yet", or did not come out at all. It now waits out the assistant cooldown, checks a few seconds later that the banker is out, and calls again if not. It comes only once the load is done, so it never interrupts the Skills window. The Summon buttons say how many seconds are left.
 

@@ -68,7 +68,7 @@ function A.LockSaved(quiet)
         end
     end
     if #todo == 0 then
-        if not quiet then A.Msg("Every saved piece on you, in your bag and in your bank is locked already.") end
+        if not quiet then A.Msg(GetString(FURYSARMORY_EVERY_SAVED_PIECE_ON_YOU_IN)) end
         return
     end
     locking = true
@@ -78,7 +78,7 @@ function A.LockSaved(quiet)
         if uid and Id64ToString(uid) == t.u then SetItemIsPlayerLocked(t.bag, t.slot, true) end
     end, 120, function()
         locking = false
-        A.Msg(zo_strformat("Locked <<1>> saved in your gear sets and variations.", #todo == 1 and "1 piece" or (#todo .. " pieces")))
+        A.Msg(zo_strformat(GetString(FURYSARMORY_LOCKED_SAVED_IN_YOUR_GEAR_SETS), #todo == 1 and (GetString(FURYSARMORY_N1_PIECE)) or (#todo .. GetString(FURYSARMORY_PIECES))))
     end)
 end
 

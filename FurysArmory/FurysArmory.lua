@@ -10,7 +10,7 @@
 
 FurysArmory = {
     name    = "FurysArmory",
-    version = "2026.12.19.08",
+    version = "2026.12.19.09",
 }
 local A = FurysArmory
 local sv
@@ -38,7 +38,7 @@ function A.Msg(text)
 end
 
 function A.ShowBases()
-    A.ShowCopyText("Bases", "The bases your variations need, where each one is, and the champion stars still to buy. Press Select all, then Ctrl+C. Each line is part and value with a tab between them, so it pastes into two spreadsheet columns.", A.BasesCopyText())
+    A.ShowCopyText(GetString(FURYSARMORY_BASES), GetString(FURYSARMORY_THE_BASES_YOUR_VARIATIONS_NEED_WHERE), A.BasesCopyText())
 end
 
 local function Slash(args)
@@ -132,7 +132,7 @@ function A.KeepArmoryFull(buildIndex, armoryName)
         if var.fromArmory and (zo_strlower(var.name) == low or zo_strlower(var.name) == low .. " (armory)") then
             if var.snap.partial then
                 var.snap, var.at = snap, os.time()
-                A.Msg(zo_strformat("Saved every passive of <<1>> (from the armory build you just loaded).", var.name))
+                A.Msg(zo_strformat(GetString(FURYSARMORY_SAVED_EVERY_PASSIVE_OF_FROM_THE), var.name))
             end
         end
     end
@@ -148,7 +148,7 @@ local function OnLoaded(_, name)
     A.InitSettings()
     A.Listen(A.IsOn())
     -- 2026.12.17.26: a key in Controls > Keybindings > Fury's Armory Toolset
-    ZO_CreateStringId("SI_BINDING_NAME_FURYSARMORY_WINDOW", "Open/close Fury's Armory Toolset")
+    -- (its name is in lang/en.lua since 2026.12.19.09)
 end
 
 -- The key does what the Fury menu entry does: the window when the addon is on, else its settings.
