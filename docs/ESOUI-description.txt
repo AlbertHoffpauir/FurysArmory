@@ -12,6 +12,7 @@
 
 [CENTER][SIZE="6"][FONT="Georgia"][COLOR="#A08CFF"][B]Fury's Armory Toolset[/B][/COLOR][/FONT][/SIZE]
 [SIZE="3"][COLOR="#5CC2FF"][I]More builds than the armory has slots.[/I][/COLOR][/SIZE][/CENTER]
+[CENTER][SIZE="2"][COLOR="#B4B0D8"]Languages: English, Deutsch, Français, Español, Русский, 日本語, 简体中文 (follows your game client). [URL="https://github.com/AlbertHoffpauir/FurysArmoryToolset"]README in each language on GitHub[/URL].[/COLOR][/SIZE][/CENTER]
 
 The game's armory has only a few slots. Fury's Armory Toolset lets you keep as many builds as you like.
 
