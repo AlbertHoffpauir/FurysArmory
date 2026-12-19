@@ -51,6 +51,18 @@ end
 -- Returns true when it was called or is already out.
 function A.CallAssistant(id, quiet)
     if GetActiveCollectibleByType(COLLECTIBLE_CATEGORY_TYPE_ASSISTANT, GAMEPLAY_ACTOR_CATEGORY_PLAYER) == id then return true end
+    -- 2026.12.19.04 (Albert: "that collectable isn't ready yet" when the banker came right after
+    -- the armory assistant): assistants share a short cooldown the block reason doesn't show, so
+    -- wait it out and look again then
+    local remaining = GetCollectibleCooldownAndDuration(id)
+    if remaining and remaining > 0 then
+        if quiet then
+            zo_callLater(function() A.RefreshChecklist(true) end, remaining + 250)
+        else
+            ZO_Alert(UI_ALERT_CATEGORY_ALERT, SOUNDS.NEGATIVE_CLICK, zo_strformat("Your assistant isn't ready yet. Try again in <<1>> s.", zo_ceil(remaining / 1000)))
+        end
+        return false
+    end
     local why = A.AssistantBlocked(id)
     if why then
         if not quiet then ZO_Alert(UI_ALERT_CATEGORY_ALERT, SOUNDS.NEGATIVE_CLICK, "Can't call your assistant here: " .. why) end
