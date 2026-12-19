@@ -1180,3 +1180,28 @@ ZO_CreateStringId("FURYSARMORY_SET_SHORT", "set")    -- Groups tab, narrow Sets 
 ZO_CreateStringId("FURYSARMORY_SETS_SHORT", "sets")
 ZO_CreateStringId("FURYSARMORY_SETS_HEAD", "Sets")  -- column heading on the Groups tab
 ZO_CreateStringId("FURYSARMORY_COUNT_WORDS", "<<1>> <<2>>")  -- a number and its word ("4 sets"); languages may turn it around
+
+-- 2026.12.19.14: icon view, scribed skills link, scribing at an altar
+ZO_CreateStringId("FURYSARMORY_VIEW", "View: ")
+ZO_CreateStringId("FURYSARMORY_VIEW_ICONS", "Icons")
+ZO_CreateStringId("FURYSARMORY_VIEW_TEXT", "Text")
+ZO_CreateStringId("FURYSARMORY_VIEW_TIP", "Show the picked variation as icons (hover one for the game's tooltip) or as a text list.")
+ZO_CreateStringId("FURYSARMORY_ICONS_CHAMPION", "Champion bar")
+ZO_CreateStringId("FURYSARMORY_ICONS_GEAR", "Gear")
+ZO_CreateStringId("FURYSARMORY_ICONS_SETS", "Sets")
+ZO_CreateStringId("FURYSARMORY_ICONS_SET_COUNT", "<<1>> / <<2>>")
+ZO_CreateStringId("FURYSARMORY_ICONS_SET_COUNT_BACK", "<<1>> / <<2>> back bar")
+ZO_CreateStringId("FURYSARMORY_SCRIBED_SHOW_ALL", "Show all scribed skills (<<1>> more)")
+ZO_CreateStringId("FURYSARMORY_SCRIBED_SHOW_SLOTTED", "Show only the scribed skills on the bars")
+ZO_CreateStringId("FURYSARMORY_SCRIBE_AT_ALTAR", " Open a scribing altar and Fury's Armory Toolset offers to scribe them (<<1>> ink).")
+ZO_CreateStringId("FURYSARMORY_SCRIBE_WHY_LOCKED", "a script or the grimoire isn't unlocked yet")
+ZO_CreateStringId("FURYSARMORY_SCRIBE_WHY_COMBO", "these scripts don't go together")
+ZO_CreateStringId("FURYSARMORY_SCRIBE_TITLE", "Scribe skills")
+ZO_CreateStringId("FURYSARMORY_SCRIBE_ASK", "Scribe <<1[nothing/1 skill/$d skills]>> for <<2>>?")
+ZO_CreateStringId("FURYSARMORY_SCRIBE_COST", "This uses <<1>> <<2>>. You have <<3>>.")
+ZO_CreateStringId("FURYSARMORY_SCRIBE_BUTTON", "Scribe")
+ZO_CreateStringId("FURYSARMORY_SCRIBE_NONE", "<<1>> needs other scripts, but none of them can be scribed:")
+ZO_CreateStringId("FURYSARMORY_SCRIBE_NO_INK", "<<1>> needs <<2>> <<3>> to scribe these. You have <<4>>.")
+ZO_CreateStringId("FURYSARMORY_SCRIBE_GO", "Scribing <<1>>: <<2>>.")
+ZO_CreateStringId("FURYSARMORY_SCRIBE_ALL_DONE", "Scribing done.")
+ZO_CreateStringId("FURYSARMORY_SCRIBE_FAILED", "Scribing stopped:")

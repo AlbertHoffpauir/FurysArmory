@@ -1,3 +1,9 @@
+2026.12.19.14
+- New: icon view of a variation. The side panel shows both skill bars as the game's skill icons (the ultimate with a gold edge), the champion bar by tree, and your gear in two columns with each piece's set and where it is, plus how many pieces of each set. Hover any icon for the game's own tooltip. A View drop-down above the side panel switches between Icons and Text; your pick is remembered.
+- Scribed skills: the side panel lists only the scribed skills on the variation's bars. "Show all scribed skills" shows the rest.
+- New: scribing at an altar. When you open a scribing altar and the variation you loaded last has scribed skills on its bars with other scripts than yours, a pop-up asks to scribe them and shows the ink it uses. Nothing is scribed without your click. Skills that can't be scribed (a script not unlocked yet) are named with the reason.
+- Needs a full game restart (not just /reloadui) the first time, because new files were added.
+
 2026.12.19.13
 - Russian: backup buttons and labels now say «бэкап» (Back up armory = «Сделать бэкап», Copy backup = «Экспорт бэкапа»), as a Russian player suggested. English is unchanged.
 

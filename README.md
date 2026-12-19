@@ -94,7 +94,7 @@ A good start: one DPS variation and one Crafting variation (crafting passives on
 
 ## Load a variation
 
-1. Pick a variation in the list.
+1. Pick a variation in the list. The side panel shows its skill bars, champion bar and gear as icons; hover one for the game's tooltip. The View drop-down above it switches to a text list.
 2. Click **Load**, or double-click it.
 3. A checklist opens: Armory, Curse, Mundus, Champion points, Skills and bars, Gear, Attributes.
 4. Steps that are already right tick themselves. The next step is lit up with what to do.
@@ -108,6 +108,7 @@ Good to know:
 - **Attributes**: when a variation only adds your unspent points, they are spent with no respec and no wait.
 - **Skip**: each step except Skills has a Skip button, to load the rest as it is.
 - **Base check**: the checklist tells you when an armory base holds more than a curse and mundus, and what to take off.
+- **Scribed skills**: when a variation's scribed skills on the bars need other scripts than yours, open a scribing altar. A pop-up names them and the ink it uses, and scribes them when you click Scribe. Nothing is scribed without that click. (Idea from Caro's Skill Point Saver by Irniben.)
 - **Cure**: when a variation needs Clean and no armory build has it, the checklist opens the Crown Store at the free cure. You buy it yourself. Addons never buy anything.
 
 ## No champion point respec fees, ever\*

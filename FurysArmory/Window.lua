@@ -12,6 +12,10 @@ local ROW_TYPE, ROW_H = 1, 28
 local GROUP_TYPE, GROUP_H = 2, 30
 local built, open = false, false
 local win, list, fragment, search, nameBox, sideLabel
+-- 2026.12.19.14: the icon view (Icons.lua) sits under sideLabel, the rest of the text under it,
+-- then the "Show all scribed skills" link (C3)
+local sideRest, scribedLink, viewDrop
+local allScribed = false
 local heads, buttons = {}, {}
 local picked          -- the id of the picked variation
 local pendingText     -- text for the side panel, waiting for the window to open
@@ -158,9 +162,20 @@ local function ShowKeep(var, show)
         end })
 end
 
+local VIEW_CHOICES = { { id = "icons", label = GetString(FURYSARMORY_VIEW_ICONS) }, { id = "text", label = GetString(FURYSARMORY_VIEW_TEXT) } }
+
 local function ShowRole(var)
     local show = var ~= nil and not A.SetsPageOn()
     roleDrop:SetHidden(not show)
+    viewDrop:SetHidden(not show)
+    if show then
+        T().SetDrop(viewDrop, { prefix = GetString(FURYSARMORY_VIEW), choices = VIEW_CHOICES, value = A.SideView(), min = 120,
+            tip = GetString(FURYSARMORY_VIEW_TIP),
+            onPick = function(view)
+                A.SetSideView(view)
+                A.SidePicked()
+            end })
+    end
     setsBtn:SetHidden(not show)
     wornBtn:SetHidden(not show or (var.sets ~= nil and #var.sets > 0))
     ShowKeep(var, show)
@@ -190,11 +205,22 @@ function A.ShowText(text)
     end
     sideLabel:SetText(text or "")
     sideIsPicked = false
+    A.ClearSideExtras()
     ShowRole(nil)
     ZO_Scroll_ResetToTop(win:GetNamedChild("SideScroll"))
 end
 
 function A.RoleOff() if built then ShowRole(nil) end end
+
+-- Hides the icons, the text under them and the scribed link (the side panel shows plain text).
+function A.ClearSideExtras()
+    if not built then return end
+    A.HideIcons()
+    sideRest:ClearAnchors()
+    sideRest:SetAnchor(TOPLEFT, sideLabel, BOTTOMLEFT, 0, 0)
+    sideRest:SetText("")
+    scribedLink:SetHidden(true)
+end
 
 local function ShowPicked()
     local var = A.Var(picked)
@@ -226,8 +252,25 @@ local function ShowPicked()
         end
         if sets ~= "" then sets = GetString(FURYSARMORY_GEAR_SETS) .. sets .. "\n" end
         local snap = A.VarSnap(var)
-        sideLabel:SetText(var.name .. "\n\n" .. head .. warn .. sets .. A.Describe(snap, A.StorageOn() and A.GearWhere(snap) or nil))
+        local where = A.StorageOn() and A.GearWhere(snap) or nil
+        local icons = A.SideView() == "icons"
+        local top, rest, more = A.Describe(snap, where, icons, allScribed)
+        sideLabel:SetText(var.name .. "\n\n" .. head .. warn .. sets .. top)
+        sideRest:ClearAnchors()
+        if icons then
+            local child = win:GetNamedChild("SideScroll"):GetNamedChild("ScrollChild")
+            sideRest:SetAnchor(TOPLEFT, A.DrawIcons(child, sideLabel, snap, where), BOTTOMLEFT, 0, 4)
+            sideRest:SetText(rest)
+        else
+            A.HideIcons()
+            sideRest:SetAnchor(TOPLEFT, sideLabel, BOTTOMLEFT, 0, 0)
+            sideRest:SetText("")
+        end
+        -- C3: the scribed skills not on the bars, behind a link
+        scribedLink:SetHidden(more == 0 and not allScribed)
+        scribedLink:SetText(allScribed and GetString(FURYSARMORY_SCRIBED_SHOW_SLOTTED) or zo_strformat(GetString(FURYSARMORY_SCRIBED_SHOW_ALL), more))
     else
+        A.ClearSideExtras()
         sideLabel:SetText(GetString(FURYSARMORY_PICK_A_VARIATION_ON_THE_LEFT)
             .. GetString(FURYSARMORY_TO_START_PUT_ON_YOUR_SKILLS)
             .. GetString(FURYSARMORY_DOUBLE_CLICK_A_VARIATION_TO_LOAD))
@@ -242,7 +285,7 @@ end
 
 -- 2026.12.15.36: what the Gear sets page hides while it shows, and the way back
 function A.PageControls()
-    local out = { win:GetNamedChild("Heads"), list, nameBox, search, win:GetNamedChild("Footer"), roleDrop, keepDrop, setsBtn, wornBtn }
+    local out = { win:GetNamedChild("Heads"), list, nameBox, search, win:GetNamedChild("Footer"), roleDrop, keepDrop, setsBtn, wornBtn, viewDrop }
     for _, b in pairs(buttons) do out[#out + 1] = b end
     return out
 end
@@ -776,6 +819,7 @@ local function Shown()
     if pendingText then
         sideLabel:SetText(pendingText)
         sideIsPicked = false
+        A.ClearSideExtras()
         pendingText = nil
     elseif not A.SetsPageOn() then
         ShowPicked()
@@ -839,6 +883,31 @@ local function Build()
     sideLabel:SetColor(T().TEXT:UnpackRGBA())
     sideLabel:SetAnchor(TOPLEFT, child, TOPLEFT, 0, 0)
     sideLabel:SetWidth(330)
+    sideRest = WINDOW_MANAGER:CreateControl("FurysArmoryWindowSideRest", child, CT_LABEL)
+    sideRest:SetFont(T().FONT_SMALL)
+    sideRest:SetColor(T().TEXT:UnpackRGBA())
+    sideRest:SetAnchor(TOPLEFT, sideLabel, BOTTOMLEFT, 0, 0)
+    sideRest:SetWidth(330)
+    scribedLink = WINDOW_MANAGER:CreateControl("FurysArmoryWindowScribedLink", child, CT_LABEL)
+    scribedLink:SetFont(T().FONT_SMALL)
+    scribedLink:SetColor(T().VIOLET:UnpackRGBA())
+    scribedLink:SetAnchor(TOPLEFT, sideRest, BOTTOMLEFT, 0, 8)
+    scribedLink:SetWidth(330)
+    scribedLink:SetMouseEnabled(true)
+    scribedLink:SetHidden(true)
+    scribedLink:SetHandler("OnMouseEnter", function(self) self:SetColor(T().TEXT:UnpackRGBA()) end)
+    scribedLink:SetHandler("OnMouseExit", function(self) self:SetColor(T().VIOLET:UnpackRGBA()) end)
+    scribedLink:SetHandler("OnMouseUp", function(_, button, upInside)
+        if upInside and button == MOUSE_BUTTON_INDEX_LEFT then
+            allScribed = not allScribed
+            ShowPicked()
+        end
+    end)
+    -- 2026.12.19.14: Icons or Text, above the side panel's top right corner
+    viewDrop = T().DropDown("FurysArmoryWindowView", win)
+    viewDrop:SetHeight(30)
+    viewDrop:SetAnchor(BOTTOMRIGHT, win:GetNamedChild("Side"), TOPRIGHT, 0, -4)
+    viewDrop:SetHidden(true)
     roleDrop = T().DropDown("FurysArmoryWindowRole", win)
     roleDrop:SetHeight(30)
     roleDrop:SetAnchor(BOTTOMLEFT, win:GetNamedChild("Side"), BOTTOMLEFT, 8, -7)

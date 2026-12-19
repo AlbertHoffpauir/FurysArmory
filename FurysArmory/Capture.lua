@@ -400,19 +400,13 @@ end
 -- The scribed skills whose scripts differ from what a build saved. The game only changes
 -- scripts at a scribing altar, so a load names them instead of changing them.
 function A.ScriptNotes(s)
-    if not s or not s.scripts then return nil end
-    local live, out = A.LiveScripts(), {}
-    for key, want in pairs(s.scripts) do
-        if live[key] and live[key] ~= want then
-            local l, i = key:match("(%d+):(%d+)")
-            local skill = A.SkillData(tonumber(l), tonumber(i))
-            local name = skill and Clean(GetCraftedAbilityDisplayName(skill:GetCraftedAbilityId())) or "?"
-            out[#out + 1] = name .. " (" .. A.ScriptText(want) .. ")"
-        end
-    end
-    if #out == 0 then return nil end
-    table.sort(out)
-    return GetString(FURYSARMORY_SCRIBED_WITH_OTHER_SCRIPTS_THAN_SAVED) .. table.concat(out, "; ") .. GetString(FURYSARMORY_CHANGE_THEM_AT_A_SCRIBING_ALTAR)
+    -- 2026.12.19.14: only the scribed skills on the bars, and how to have them scribed (Scribe.lua)
+    local needs = A.ScribeNeeds(s)
+    if #needs == 0 then return nil end
+    local out = {}
+    for _, e in ipairs(needs) do out[#out + 1] = e.name .. " (" .. A.ScriptText(e.scripts) .. ")" end
+    return GetString(FURYSARMORY_SCRIBED_WITH_OTHER_SCRIPTS_THAN_SAVED) .. table.concat(out, "; ") .. "."
+        .. zo_strformat(GetString(FURYSARMORY_SCRIBE_AT_ALTAR), A.ScribeCost(needs))
 end
 
 function A.Capture()
@@ -762,26 +756,38 @@ local ATTR_NAMES = { GetString(FURYSARMORY_HEALTH), GetString(FURYSARMORY_MAGICK
 
 -- A plain text summary of a snapshot, for the window's side panel.
 -- where (optional): a tag per equip slot saying where that piece is now (A.GearWhere).
-function A.Describe(s, where)
+-- 2026.12.19.14: icons = true (the side panel's icon view) leaves out the bars, the champion
+-- bar and the gear, which Icons.lua draws, and returns two texts: the lines above the icons and
+-- the lines under them. The third return: how many scribed skills are left out (only those on
+-- the bars are listed unless allScribed; Albert's C3 after Voracity's "it bloats the window").
+function A.Describe(s, where, icons, allScribed)
     local lines = { GetString(FURYSARMORY_BASE) .. A.BaseText(s), GetString(FURYSARMORY_ROLE) .. A.RoleName(s.role) }
     if A.LookOn() or s.look then lines[#lines + 1] = A.LookText(s.look) end
     if A.QuickOn() or s.quick then lines[#lines + 1] = A.QuickText(s.quick) end
-    lines[#lines + 1] = ""
-    for _, cat in ipairs(A.BARS) do
+    local top
+    if icons then
+        top = table.concat(lines, "\n")
+        lines = {}
+    else
+        lines[#lines + 1] = ""
+    end
+    for _, cat in ipairs(icons and {} or A.BARS) do
         local bar = (s.bars or {})[cat]
         if cat ~= HOTBAR_CATEGORY_WEREWOLF or A.BarHasAny(bar) then
             lines[#lines + 1] = A.BAR_NAMES[cat] .. ":"
             for _, e in ipairs(bar or {}) do lines[#lines + 1] = "   " .. (e.n or GetString(FURYSARMORY_EMPTY)) end
         end
     end
-    lines[#lines + 1] = ""
+    if not icons then lines[#lines + 1] = "" end
     local attr = {}
     for i, n in ipairs(ATTR_NAMES) do attr[i] = n .. " " .. ((s.attr or {})[i] or 0) end
     lines[#lines + 1] = GetString(FURYSARMORY_ATTRIBUTES) .. (s.noAttr and (GetString(FURYSARMORY_NOT_SAVED_YOURS_STAY_AS_THEY)) or table.concat(attr, ", "))
-    lines[#lines + 1] = ""
-    lines[#lines + 1] = GetString(FURYSARMORY_CHAMPION_BAR)
-    for _, c in ipairs(s.cp or {}) do
-        lines[#lines + 1] = "   " .. (c.id ~= 0 and Clean(GetChampionSkillName(c.id)) or GetString(FURYSARMORY_EMPTY))
+    if not icons then
+        lines[#lines + 1] = ""
+        lines[#lines + 1] = GetString(FURYSARMORY_CHAMPION_BAR)
+        for _, c in ipairs(s.cp or {}) do
+            lines[#lines + 1] = "   " .. (c.id ~= 0 and Clean(GetChampionSkillName(c.id)) or GetString(FURYSARMORY_EMPTY))
+        end
     end
     -- 2026.12.18.11 (Albert: "not seeing the passive champion stars on the side panel"): they were
     -- saved star by star since .15.27 but never shown. Listed by tree in the game's order.
@@ -809,8 +815,10 @@ function A.Describe(s, where)
             for _, line in ipairs(passive) do lines[#lines + 1] = line end
         end
     end
-    lines[#lines + 1] = ""
-    lines[#lines + 1] = GetString(FURYSARMORY_GEAR_2)
+    if not icons or s.hubGear then
+        lines[#lines + 1] = ""
+        lines[#lines + 1] = GetString(FURYSARMORY_GEAR_2)
+    end
     -- 2026.12.16.01 (EH6): an ESO-Hub variation names its pieces by description; the piece of
     -- yours that fits best is shown under each (orange: a close match)
     if s.hubGear then
@@ -828,24 +836,32 @@ function A.Describe(s, where)
         if s.hubMundus then lines[#lines + 1] = "" lines[#lines + 1] = GetString(FURYSARMORY_ESO_HUB_S_MUNDUS) .. A.MundusText(s.hubMundus) end
         lines[#lines + 1] = ""
         lines[#lines + 1] = zo_strformat(GetString(FURYSARMORY_SKILLS_BOUGHT), #A.Skills(s))
-        return table.concat(lines, "\n")
+        if icons then return top, table.concat(lines, "\n"), 0 end
+        return table.concat(lines, "\n"), nil, 0
     end
-    for _, g in ipairs(s.gear or {}) do
+    for _, g in ipairs(icons and {} or s.gear or {}) do
         lines[#lines + 1] = "   " .. Clean(GetString("SI_EQUIPSLOT", g.e)) .. ": " .. Clean(GetItemLinkName(g.link))
             .. (where and where[g.e] and ("  " .. where[g.e]) or "")
     end
-    if where then
+    if where and not icons then
         lines[#lines + 1] = ""
         lines[#lines + 1] = GetString(FURYSARMORY_NOT_FOUND_NO_COPY_IS_ON)
     end
     lines[#lines + 1] = ""
     lines[#lines + 1] = zo_strformat(GetString(FURYSARMORY_SKILLS_BOUGHT), #A.Skills(s))
     -- 2026.12.16.06: the saved scripts of each scribed skill
-    local scribed = {}
+    -- 2026.12.19.14 (C3): only the scribed skills on the bars, unless allScribed
+    local slotted, scribed, more = A.SlottedKeys(s), {}, 0
     for key, text in pairs(s.scripts or {}) do
         local l, i = key:match("(%d+):(%d+)")
         local skill = A.SkillData(tonumber(l), tonumber(i))
-        if skill then scribed[#scribed + 1] = "   " .. Clean(GetCraftedAbilityDisplayName(skill:GetCraftedAbilityId())) .. ": " .. A.ScriptText(text) end
+        if skill then
+            if allScribed or slotted[key] then
+                scribed[#scribed + 1] = "   " .. Clean(GetCraftedAbilityDisplayName(skill:GetCraftedAbilityId())) .. ": " .. A.ScriptText(text)
+            else
+                more = more + 1
+            end
+        end
     end
     if #scribed > 0 then
         table.sort(scribed)
@@ -853,5 +869,17 @@ function A.Describe(s, where)
         lines[#lines + 1] = GetString(FURYSARMORY_SCRIBED_SKILLS)
         for _, line in ipairs(scribed) do lines[#lines + 1] = line end
     end
-    return table.concat(lines, "\n")
+    if icons then return top, table.concat(lines, "\n"), more end
+    return table.concat(lines, "\n"), nil, more
+end
+
+-- The skills on a snapshot's bars: { ["line:index"] = true }.
+function A.SlottedKeys(s)
+    local out = {}
+    for _, bar in pairs(s.bars or {}) do
+        for _, e in ipairs(bar) do
+            if e.l then out[e.l .. ":" .. e.i] = true end
+        end
+    end
+    return out
 end
