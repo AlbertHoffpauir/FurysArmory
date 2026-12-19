@@ -609,7 +609,9 @@ function A.RefreshChecklist(fast)
         -- once more if the banker isn't out (up to 5 calls per wait)
         if not st.banker then
             bankerCalled, bankerTries = false, 0
-        elseif A.SV().autoBanker and not st.helper and not IsUnitInCombat("player") then
+        elseif A.SV().autoBanker and finished and not A.IsLoading() and not SCENE_MANAGER:IsShowing("skills") and not IsUnitInCombat("player") then
+            -- 2026.12.19.07 (Albert: "trying to exit Skills and Bars without submitting the changes"):
+            -- only once the load is over, never while its skills wait in the Skills window
             local id = A.BankerOwned()
             local out = id and GetActiveCollectibleByType(COLLECTIBLE_CATEGORY_TYPE_ASSISTANT, GAMEPLAY_ACTOR_CATEGORY_PLAYER) == id
             local nowMs = GetGameTimeMilliseconds()
